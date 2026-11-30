@@ -6,6 +6,8 @@
 
 export const ORIGIN = 'https://bookmark-o.com'
 export const OG_DEFAULT = `${ORIGIN}/og-home.png`
+/** Organization logo for rich results: Google wants a square, not the 1200x630 share card. */
+export const LOGO = `${ORIGIN}/favicon-512x512.png`
 /** X gets its own card (the phone shot); every other scraper reads og:image. */
 export const OG_X_DEFAULT = `${ORIGIN}/og-home-x.png`
 export const twitterImageFor = (image: string) => (image === OG_DEFAULT ? OG_X_DEFAULT : image)
