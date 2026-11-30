@@ -17,7 +17,7 @@
  * build instead of shipping an invalid variant.
  */
 import { renderMarkdown } from '../src/utils/markdown'
-import { ORIGIN, OG_DEFAULT, twitterImageFor, urlFor, esc, clamp, type ApiPost } from './seo-shared'
+import { ORIGIN, OG_DEFAULT, LOGO, twitterImageFor, urlFor, esc, clamp, type ApiPost } from './seo-shared'
 
 /** The AMP variant of `/blog/:slug` lives at `/blog/:slug/amp`. */
 export const ampRouteFor = (route: string) => `${route}/amp`
@@ -177,7 +177,7 @@ export function ampDocument(post: ApiPost, apiBase: string): string {
   const graph = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': `${ORIGIN}/#org`, name: 'Bookmarko', url: `${ORIGIN}/`, logo: OG_DEFAULT },
+      { '@type': 'Organization', '@id': `${ORIGIN}/#org`, name: 'Bookmarko', url: `${ORIGIN}/`, logo: LOGO },
       {
         '@type': 'BlogPosting',
         headline: title,
@@ -277,6 +277,7 @@ export function ampDocument(post: ApiPost, apiBase: string): string {
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${esc(twitterImageFor(image))}">
 <link rel="icon" href="${ORIGIN}/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="${ORIGIN}/favicon-192x192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">${graph}</script>
