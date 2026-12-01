@@ -35,6 +35,13 @@ jobs:
           VITE_GA_MEASUREMENT_ID: G-5C3LGSD51W
           # Idan's newsletter lives on the sandbox service, not production (tasks/IDAN_NEWSLETTER.md).
           VITE_NEWSLETTER_API_BASE_URL: https://bookmarko-backend-fx62gug2oq-ew.a.run.app
+      # IndexNow payload (scripts/indexnow.mjs). Planned before the deploy: the
+      # nightly run diffs against the sitemap that is live until then.
+      - run: node scripts/indexnow.mjs dist/sitemap.xml ${{ github.event_name == 'schedule' && 'new' || 'all' }} indexnow.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: indexnow
+          path: indexnow.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -48,3 +55,15 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+      - uses: actions/download-artifact@v4
+        with:
+          name: indexnow
+      # A refused ping must not mark a good deploy as failed; the log keeps the answer.
+      - name: Ping IndexNow
+        continue-on-error: true
+        run: |
+          if ! jq -e '.urlList | length > 0' indexnow.json > /dev/null; then echo "Nothing new to send"; exit 0; fi
+          code=$(curl -sS -o response.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' --data @indexnow.json)
+          echo "IndexNow answered HTTP $code"; cat response.txt
+          case "$code" in 200|202) ;; *) exit 1 ;; esac

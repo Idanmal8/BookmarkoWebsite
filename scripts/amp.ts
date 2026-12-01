@@ -17,7 +17,7 @@
  * build instead of shipping an invalid variant.
  */
 import { renderMarkdown } from '../src/utils/markdown'
-import { ORIGIN, OG_DEFAULT, LOGO, twitterImageFor, urlFor, esc, clamp, type ApiPost } from './seo-shared'
+import { ORIGIN, OG_DEFAULT, ORG_NODE, twitterImageFor, urlFor, esc, clamp, type ApiPost } from './seo-shared'
 
 /** The AMP variant of `/blog/:slug` lives at `/blog/:slug/amp`. */
 export const ampRouteFor = (route: string) => `${route}/amp`
@@ -177,7 +177,7 @@ export function ampDocument(post: ApiPost, apiBase: string): string {
   const graph = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': `${ORIGIN}/#org`, name: 'Bookmarko', url: `${ORIGIN}/`, logo: LOGO },
+      ORG_NODE,
       {
         '@type': 'BlogPosting',
         headline: title,

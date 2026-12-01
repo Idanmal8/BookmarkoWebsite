@@ -1,0 +1,37 @@
+# Bookmarko
+
+> Bookmarko is a book tracking app for iPhone and Android that turns daily reading into a game. Readers import their Goodreads library, log pages as they read, read EPUB, PDF and comic files inside the app, and every day they read moves them along a reading path with quests, stars, gems and badges. Made by Idan Malka, an independent developer. Not related to the bookmark managers that share the name.
+
+Updated: December 2026
+
+## What it does
+
+- Book tracking: want to read, reading, read and did not finish shelves, page by page progress, reading goals, streaks and reading stats
+- Goodreads import: one Goodreads export file brings over shelves, covers and ratings
+- Ebook import: the ebooks a reader owns, from Google Drive and Dropbox
+- Built in reader: EPUB, PDF and CBZ comics and manga, with highlights
+- The Quest: a reading game with a daily path, quests, stars, gems and badges
+- An AI librarian that suggests what to read next
+- Home screen widgets that follow the current book
+- A community feed for posts about books
+
+## Price
+
+- Free to download, with free book tracking
+- Optional paid plans: Bookmarko Premium (monthly or yearly, includes The Quest) and a separate plan for The Quest alone
+- Current prices are on the App Store and Google Play pages below
+
+## Not yet
+
+- Reading timer, StoryGraph import, audiobook minutes, languages other than English
+
+## Links
+
+- [Bookmarko on the App Store](https://apps.apple.com/us/app/bookmarko/id6762641879): iPhone and iPad
+- [Bookmarko on Google Play](https://play.google.com/store/apps/details?id=com.idanmal.bookmarko): Android
+- [Website](https://bookmark-o.com/)
+- [Changelog](https://bookmark-o.com/changelog/): every release in plain language
+- [Roadmap](https://bookmark-o.com/roadmap/): feature requests readers can vote on
+- [Privacy policy](https://bookmark-o.com/privacy.html)
+- [Terms of service](https://bookmark-o.com/terms.html)
+- [About the founder](https://bookmark-o.com/idan/)
