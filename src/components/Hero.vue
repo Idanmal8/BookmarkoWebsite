@@ -6,15 +6,9 @@
 
     <div class="hero__center">
       <h1 class="hero__title">
-        Welcome <em>home,</em><br />
-        reader.
+        <span class="hero__sr">Welcome home, reader.</span>
+        <HeroTitle />
       </h1>
-
-      <p class="hero__sub">
-        Bookmarko is the warm, well-lit shelf for everything you're reading.
-        The novel by your bed, the longform you saved on the train, the chapter
-        you keep meaning to finish. One place. Doom scrolling elimenated.
-      </p>
 
       <div class="hero__stores" id="stores">
         <a
@@ -44,17 +38,9 @@
           <span class="stat__num" :class="{ 'stat__num--bumped': bumped }">{{ formattedCount }}</span>
           <span class="stat__label">readers already joined</span>
         </div>
-        <div class="stat__divider" />
-        <div class="stat">
-          <span class="stat__num">∞</span>
-          <span class="stat__label">tabs you'll close</span>
-        </div>
-        <div class="stat__divider" />
-        <div class="stat">
-          <span class="stat__num">1</span>
-          <span class="stat__label">quiet shelf</span>
-        </div>
       </div>
+
+      <HeroScrollNote />
     </div>
 
     <div class="hero__shelf hero__shelf--right">
@@ -67,6 +53,8 @@
 import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import Bookshelf from './Bookshelf.vue'
+import HeroTitle from './HeroTitle.vue'
+import HeroScrollNote from './HeroScrollNote.vue'
 import { useWaitlistStore } from '@/stores/waitlist'
 import { trackStoreClick } from '@/utils/analytics'
 import appStoreBadge from '@/assets/appStore.png'
@@ -89,11 +77,19 @@ const bumped = ref(false)
   padding: 0 0 64px;
 }
 .hero__center {
-  max-width: 560px;
+  /* wide enough for the journal-page title and its margin doodles; above the shelves */
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 980px;
   justify-self: center;
   align-self: center;
   text-align: center;
   padding: 140px 24px 32px;
+}
+.hero__sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 /* The shelves fade out at the bottom by going transparent, not by painting a
    band of --paper over them: a solid band reads as a seam against the page
@@ -132,8 +128,8 @@ const bumped = ref(false)
 .hero__title {
   font-family: 'EB Garamond', serif;
   font-weight: 500;
-  font-size: clamp(38px, 4.6vw, 64px);
-  line-height: 1.02;
+  font-size: clamp(46px, 7.6vw, 116px);
+  line-height: 1;
   letter-spacing: -.02em;
   color: var(--ink);
   margin-bottom: 24px;
@@ -143,15 +139,6 @@ const bumped = ref(false)
   color: #fff;
   font-weight: 400;
 }
-.hero__sub {
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--ink);
-  font-weight: 500;
-  max-width: 440px;
-  margin: 0 auto 32px;
-}
-
 .hero__stores {
   margin-top: 36px;
   /* Offset the #stores anchor jump so the buttons land clear of the fixed navbar
@@ -203,11 +190,11 @@ a.store:hover { transform: translateY(-2px); }
   100% { transform: scale(1); }
 }
 .stat__label {
-  font-size: 12px;
-  color: var(--ink-mute);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
   letter-spacing: .04em;
 }
-.stat__divider { width: 1px; height: 32px; background: var(--line); }
 
 @media (max-width: 1100px) {
   .hero { grid-template-columns: 1fr; padding-top: 80px; }
