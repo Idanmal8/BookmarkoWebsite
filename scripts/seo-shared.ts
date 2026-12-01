@@ -12,6 +12,26 @@ export const LOGO = `${ORIGIN}/favicon-512x512.png`
 export const OG_X_DEFAULT = `${ORIGIN}/og-home-x.png`
 export const twitterImageFor = (image: string) => (image === OG_DEFAULT ? OG_X_DEFAULT : image)
 
+export const APP_STORE_URL = 'https://apps.apple.com/us/app/bookmarko/id6762641879'
+export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.idanmal.bookmarko'
+export const PERSON_ID = `${ORIGIN}/idan/#person`
+
+/**
+ * The Organization node every page's @graph starts with. index.html writes the
+ * homepage's copy by hand, so change both together. The description is in
+ * plain words on purpose: "Bookmarko" is also the name of several bookmark
+ * managers, and assistants tell entities apart by what the pages say they are.
+ */
+export const ORG_NODE = {
+  '@type': 'Organization',
+  '@id': `${ORIGIN}/#org`,
+  name: 'Bookmarko',
+  url: `${ORIGIN}/`,
+  logo: LOGO,
+  description: 'Bookmarko makes a book tracking app for iPhone and Android that turns daily reading into a game.',
+  founder: { '@id': PERSON_ID },
+}
+
 /**
  * Absolute URL for a route, always trailing-slashed.
  *

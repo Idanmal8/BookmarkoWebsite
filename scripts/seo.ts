@@ -24,7 +24,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import type { Plugin } from 'vite'
 import { renderMarkdown } from '../src/utils/markdown'
-import { ORIGIN, OG_DEFAULT, LOGO, twitterImageFor, urlFor, esc, clamp, type ApiPost } from './seo-shared'
+import { ORIGIN, OG_DEFAULT, ORG_NODE, PERSON_ID, twitterImageFor, urlFor, esc, clamp, type ApiPost } from './seo-shared'
 import { ampDocument, ampRouteFor } from './amp'
 import { shelves, amazonUrl } from '../src/data/picks'
 
@@ -246,7 +246,14 @@ function staticPages(posts: ApiPost[]): Page[] {
       jsonLd: [
         {
           '@type': 'ProfilePage',
-          mainEntity: { '@type': 'Person', name: 'Idan Malka', url: urlFor('/idan') },
+          mainEntity: {
+            '@type': 'Person',
+            '@id': PERSON_ID,
+            name: 'Idan Malka',
+            url: urlFor('/idan'),
+            jobTitle: 'Founder of Bookmarko',
+            worksFor: { '@id': `${ORIGIN}/#org` },
+          },
         },
       ],
       body: '<h1>Idan Malka</h1><p>Mobile engineer, book lover, building Bookmarko in public.</p><ul><li><a href="/get">Get Bookmarko</a></li><li><a href="https://buymeacoffee.com/idanmalka/e/599286">Build your own mobile app guide</a></li><li><a href="/newsletter">Newsletter</a></li></ul>',
@@ -344,7 +351,7 @@ function headFor(page: Page): string {
   const graph = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': `${ORIGIN}/#org`, name: 'Bookmarko', url: `${ORIGIN}/`, logo: LOGO },
+      ORG_NODE,
       ...page.jsonLd,
     ],
   })

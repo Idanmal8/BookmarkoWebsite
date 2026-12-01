@@ -68,6 +68,17 @@ Each copy is the built `index.html` with two substitutions:
 
 If the blog API is unreachable the build warns and ships without post pages rather than failing the deploy.
 
+### Entity signals for search engines and AI assistants
+
+"Bookmarko" is also the name of several bookmark managers, so every page says plainly that this one is a book tracking app (plan and evidence: `../tasks/SEO_AI_VISIBILITY.md`).
+
+- `ORG_NODE` in `scripts/seo-shared.ts` is the Organization node at the top of every generated page's `@graph` (AMP included). The homepage's JSON-LD in `index.html` is written by hand and repeats it, plus the founder `Person` and the `MobileApplication`. Change them together.
+- `public/llms.txt` is the plain-text fact sheet for AI agents. It carries no prices (they change; it points at the store pages) and links only to pages that exist. Update it when a feature ships or is removed.
+
+### IndexNow
+
+Every deploy announces URLs to IndexNow (Bing, and through it ChatGPT search, Copilot and DuckDuckGo; also Yandex, Seznam, Naver). The build job runs `scripts/indexnow.mjs`: a push or manual run sends every sitemap URL, while the nightly run sends only URLs missing from the live sitemap, which are the day's new blog posts. That diff only works before the deploy replaces the live sitemap. The deploy job posts the payload after `deploy-pages`, with `continue-on-error`, so a refused ping never fails a good deploy. The key file `public/da561e0507a11c28bfda97b57ab9dd9d.txt` must stay served at the site root, because it is how the engines verify the key; it is public by design. Renaming the key means changing both the file and `KEY` in the script.
+
 ### AMP
 
 `scripts/amp.ts` emits an AMP variant of every blog post at `/blog/:slug/amp`, written by the same `closeBundle` hook. Blog posts only: AMP forbids author JavaScript, so the interactive routes (`/`, `/roadmap`, `/delete-account`) cannot have a valid AMP variant that still works, and one that dropped the interaction would violate AMP's content-parity rule.
