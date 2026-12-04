@@ -321,7 +321,6 @@ function staticPages(posts: ApiPost[]): Page[] {
  */
 const HOME_BODY = [
   '<h1>Welcome home, reader.</h1>',
-  '<h2>An endless shelf of every book you\u2019ve ever loved.</h2>',
   '<h2>Just one more page.</h2>',
   '<p>Every day you read drops a coin on your path. Friends along the road hand out little quests, and a finished book pays out in gems.</p>',
   '<h2>Your reading years come with you.</h2>',

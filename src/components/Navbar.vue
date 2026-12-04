@@ -2,6 +2,7 @@
   <nav
     class="nav"
     :class="{ 'nav--scrolled': scrolled, 'nav--home': variant === 'home', 'nav--newsletter': variant === 'newsletter' }"
+    :style="sky ? { backgroundColor: sky } : undefined"
   >
     <a href="/" class="nav__brand">
       <!-- The cream newsletter bar needs the transparent mark; the full logo has a blue tile baked in. -->
@@ -14,7 +15,7 @@
     </a>
     <div class="nav__right" v-if="variant !== 'newsletter'">
       <div class="nav__links" v-if="variant === 'home'">
-        <a href="#endless-shelf">The shelf</a>
+        <a href="#shelf">The shelf</a>
         <a href="#path">The path</a>
         <a href="#goodreads">Import</a>
         <a href="#ginie">Ask Ginie</a>
@@ -35,14 +36,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import logo from '@/assets/bookmarkoLogo.webp'
 import logoMark from '@/assets/bookmarkoLogo-mark.webp'
 
-withDefaults(defineProps<{ variant?: 'home' | 'plain' | 'newsletter' }>(), { variant: 'home' })
+const props = withDefaults(defineProps<{ variant?: 'home' | 'plain' | 'newsletter' }>(), { variant: 'home' })
 
 const scrolled = ref(false)
 const onScroll = () => (scrolled.value = window.scrollY > 40)
+// On the home page, while it sits on the opening scene, the bar is the colour of that scene's sky. Once the page
+// scrolls it frosts over as before.
+const HERO_SKY = '#04040F' // the top of HeroFlight's galaxy
+const sky = computed(() => (props.variant === 'home' && !scrolled.value ? HERO_SKY : null))
 onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
 onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
