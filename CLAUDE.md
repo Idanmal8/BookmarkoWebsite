@@ -30,11 +30,11 @@ No vue-router. `App.vue` resolves a `Route` at mount time from `window.location`
 | `/newdesign` (case-insensitive) | `new-design` | `NewDesign.vue` |
 | anything else | `home` | Full landing page sequence |
 
-The `home` route renders the landing page as a sequence of sections: `Hero → AppShowcase → BookSectionHero → ReadingPath → QuestsBadges → GoodreadsImport → GinieSection → Reviews → Quote → Finale`. `ReadingPath` is the reading game's section (the app's own vector art in `src/assets/reading-path/`), `GoodreadsImport` also covers ebooks from Google Drive and Dropbox, and `Reviews` shows real Google Play reviews in English under made-up names (the owner's rule: never a reader's real name on the site). This page went live 2026-11-24; the old landing page, its `NEW_HOME_LIVE` switch and `?preview=1` are gone. `scripts/seo.ts` writes the matching crawlable headings at build time, so keep `HOME_BODY` in step with the sections. `Navbar` and `Footer` are shown on all routes except `email-confirmed` and `new-design`.
+The `home` route renders the landing page as a sequence of sections: `HeroFlight → AppShowcase → ReadingPath → QuestsBadges → GoodreadsImport → GinieSection → Reviews → Quote → Finale`. `ReadingPath` is the reading game's section (the app's own vector art in `src/assets/reading-path/`), `GoodreadsImport` also covers ebooks from Google Drive and Dropbox, and `Reviews` shows real Google Play reviews in English under made-up names (the owner's rule: never a reader's real name on the site). This page went live 2026-11-24; the old landing page, its `NEW_HOME_LIVE` switch and `?preview=1` are gone. `scripts/seo.ts` writes the matching crawlable headings at build time, so keep `HOME_BODY` in step with the sections. `Navbar` and `Footer` are shown on all routes except `email-confirmed` and `new-design`.
 
 **Components (`src/components/`):**
 - `Navbar.vue` — two variants: `home` (transparent/scroll) and `plain`
-- Landing sections: `Hero`, `AppShowcase`, `BookSectionHero`, `ReadingPath`, `QuestsBadges`, `GoodreadsImport`, `GinieSection`, `Reviews`, `Quote`, `Finale`, `Footer`
+- Landing sections: `HeroFlight` (the opening scene: Boo flies in and pitches a book that becomes real ones, in a galaxy over a turning night Earth; the navbar takes the galaxy's top colour while it sits on it), `AppShowcase` (`#shelf`), `ReadingPath`, `QuestsBadges`, `GoodreadsImport`, `GinieSection`, `Reviews`, `Quote`, `Finale`, `Footer`
 - `Bookshelf.vue`, `Changelog.vue` — secondary content components
 - `EmailConfirmed.vue` — landing target for backend email confirmation links
 - `DeleteAccountRequest.vue` / `DeleteAccountConfirm.vue` — store-compliance account deletion flow

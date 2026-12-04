@@ -1,5 +1,6 @@
 <template>
   <section
+    id="shelf"
     class="showcase"
     aria-label="Bookmarko on iPhone"
     :style="{ '--tx': tilt.x, '--ty': tilt.y }"
