@@ -30,6 +30,22 @@ interface ListResponse {
   limit: number
 }
 
+/**
+ * The post the build baked into this page (`scripts/seo.ts`). Rendering from it
+ * needs no API call, so Google's renderer never sees the error state that it
+ * reported as a Soft 404 when the call failed or was slow.
+ */
+function embeddedPost(slug: string): BlogPost | null {
+  const el = document.getElementById('post-data')
+  if (!el?.textContent) return null
+  try {
+    const post = JSON.parse(el.textContent) as BlogPost
+    return post.slug === slug ? post : null
+  } catch {
+    return null
+  }
+}
+
 export const useBlogStore = defineStore('blog', {
   state: () => ({
     posts: [] as BlogPost[],
@@ -75,6 +91,12 @@ export const useBlogStore = defineStore('blog', {
       this.loading = true
       this.error = null
       this.current = null
+      const embedded = embeddedPost(slug)
+      if (embedded) {
+        this.current = embedded
+        this.loading = false
+        return
+      }
       try {
         const res = await fetch(`${API_BASE_URL}/blog/${encodeURIComponent(slug)}`)
         if (res.status === 404) {

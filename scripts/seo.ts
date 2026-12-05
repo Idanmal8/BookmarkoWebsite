@@ -11,7 +11,10 @@
  * Pages then serves them with a 200, and each copy carries its own title,
  * description, canonical, social tags and JSON-LD. Blog posts additionally
  * ship their rendered body in the HTML, so the content is crawlable without
- * JavaScript. Vue discards that markup when it mounts over `#app`.
+ * JavaScript. Vue discards that markup when it mounts over `#app`, so each post
+ * also ships its API JSON in `#post-data`, which `BlogPost.vue` renders from
+ * without calling the API. Google renders the page with JavaScript: when that
+ * call failed or was slow, it saw the error state and reported a Soft 404.
  *
  * `404.html` stays as the fallback for paths we don't know about.
  *
@@ -50,6 +53,8 @@ interface Page {
    * `<link rel="amphtml">`; the AMP copy points back with `rel=canonical`.
    */
   ampRoute?: string
+  /** API JSON for the post, embedded after `#app` as `<script id="post-data">`. */
+  postData?: ApiPost
 }
 
 function breadcrumb(trail: { name: string; route: string }[]) {
@@ -97,6 +102,7 @@ function postPage(post: ApiPost): Page {
     ogType: 'article',
     lastmod: post.publishedAt ?? undefined,
     ampRoute: ampRouteFor(route),
+    postData: post,
     jsonLd: [
       {
         '@type': 'BlogPosting',
@@ -342,6 +348,12 @@ function wrap(body: string | undefined): string {
   return body ? `<div id="prerender">${body}</div>` : ''
 }
 
+/** `<` is escaped so a post body can never close the script tag early. */
+function postDataScript(post: ApiPost | undefined): string {
+  if (!post) return ''
+  return `<script type="application/json" id="post-data">${JSON.stringify(post).replace(/</g, '\\u003c')}</script>`
+}
+
 function headFor(page: Page): string {
   const url = urlFor(page.route)
   const title = esc(page.title)
@@ -431,7 +443,7 @@ export function seoPlugin(): Plugin {
       for (const page of pages) {
         const html = shell
           .replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, `<!--seo-->\n${headFor(page)}\n    <!--/seo-->`)
-          .replace('<div id="app"></div>', `<div id="app">${wrap(page.body)}</div>`)
+          .replace('<div id="app"></div>', `<div id="app">${wrap(page.body)}</div>${postDataScript(page.postData)}`)
 
         const dir = path.join(outDir, page.route)
         await mkdir(dir, { recursive: true })

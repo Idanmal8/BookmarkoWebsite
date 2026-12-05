@@ -64,6 +64,8 @@ Each copy is the built `index.html` with two substitutions:
 1. The `<!--seo-->…<!--/seo-->` block in `index.html` is swapped for that route's title, description, canonical, OG/Twitter tags and JSON-LD. **Keep those markers** — the build throws without them.
 2. `<div id="app"></div>` is filled with crawlable markup (blog posts ship their full rendered body). Vue discards it when it mounts.
 
+Blog posts also get their API JSON in `<script id="post-data">` right after `#app`, and the blog store renders from it instead of calling the API. Google renders pages with JavaScript, and when that call failed or was slow it saw "Could not load this post" and reported a Soft 404 (Search Console, 2026-12-01).
+
 `/delete-account*` and `/newdesign` get `robots: noindex` and stay out of the sitemap. `dist/sitemap.xml` is written in the same hook; `public/robots.txt` points at it — that file must exist at the origin or Cloudflare serves its own managed robots.txt, which advertises no sitemap.
 
 If the blog API is unreachable the build warns and ships without post pages rather than failing the deploy.
