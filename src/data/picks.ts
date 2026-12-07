@@ -49,7 +49,40 @@ export const shelves: Shelf[] = [
       { asin: '034553980X', title: 'Red Rising', author: 'Pierce Brown', cover: 'red-rising.jpg', note: 'Book 1. A miner on Mars infiltrates the ruling Golds.', genres: ['Sci-fi'] },
       { asin: 'B00R6OOUV8', title: 'Golden Son', author: 'Pierce Brown', cover: 'golden-son.jpg', note: 'Book 2. The war gets bigger.', format: 'Audible', genres: ['Sci-fi'] },
       { asin: '0345539869', title: 'Morning Star', author: 'Pierce Brown', cover: 'morning-star.jpg', note: "Book 3. The trilogy's finale.", genres: ['Sci-fi'] },
+      { asin: '0425285936', title: 'Iron Gold', author: 'Pierce Brown', cover: 'iron-gold.jpg', note: 'Book 4. Ten years on, the Republic Darrow built is cracking.', genres: ['Sci-fi'] },
+      { asin: '0425285944', title: 'Dark Age', author: 'Pierce Brown', cover: 'dark-age.jpg', note: 'Book 5. War on Mercury, chaos on Luna.', genres: ['Sci-fi'] },
+      { asin: '0425285979', title: 'Light Bringer', author: 'Pierce Brown', cover: 'light-bringer.jpg', note: 'Book 6. The latest. Red God, the finale, is still to come.', genres: ['Sci-fi'] },
       { asin: '0593871529', title: 'Red Rising: Deluxe Edition', author: 'Pierce Brown', cover: 'red-rising.jpg', note: 'The collector’s edition of book 1, in a slipcase.', format: 'Deluxe', genres: ['Sci-fi'] },
+    ],
+  },
+  {
+    id: 'empire-of-the-vampire',
+    title: 'Empire of the Vampire',
+    subtitle: 'Jay Kristoff. Dark, bloody, and gorgeous.',
+    picks: [
+      { asin: '1250245281', title: 'Empire of the Vampire', author: 'Jay Kristoff', cover: 'empire-of-the-vampire.jpg', note: 'Book 1. The last silversaint tells his story to a vampire historian.', genres: ['Fantasy'] },
+      { asin: '1250245338', title: 'Empire of the Damned', author: 'Jay Kristoff', cover: 'empire-of-the-damned.jpg', note: 'Book 2. Gabriel races to end the endless night.', genres: ['Fantasy'] },
+      { asin: '1250245370', title: 'Empire of the Dawn', author: 'Jay Kristoff', cover: 'empire-of-the-dawn.jpg', note: "Book 3. The trilogy's finale.", genres: ['Fantasy'] },
+    ],
+  },
+  {
+    id: 'farseer',
+    title: 'The Farseer trilogy',
+    subtitle: 'Robin Hobb. Where the Realm of the Elderlings begins.',
+    picks: [
+      { asin: '055357339X', title: "Assassin's Apprentice", author: 'Robin Hobb', cover: 'assassins-apprentice.jpg', note: "Book 1. A royal bastard is trained as the king's assassin.", genres: ['Fantasy'] },
+      { asin: '0553573411', title: 'Royal Assassin', author: 'Robin Hobb', cover: 'royal-assassin.jpg', note: 'Book 2. Fitz serves a kingdom under siege.', genres: ['Fantasy'] },
+      { asin: '0553565699', title: "Assassin's Quest", author: 'Robin Hobb', cover: 'assassins-quest.jpg', note: 'Book 3. Fitz sets out alone to find his lost king.', genres: ['Fantasy'] },
+    ],
+  },
+  {
+    id: 'tawny-man',
+    title: 'The Tawny Man trilogy',
+    subtitle: 'Robin Hobb. Fitz and the Fool, fifteen years later. Read Farseer first.',
+    picks: [
+      { asin: '0553582445', title: "Fool's Errand", author: 'Robin Hobb', cover: 'fools-errand.jpg', note: 'Book 1. Fitz is pulled back to court to find a missing prince.', genres: ['Fantasy'] },
+      { asin: '0553582453', title: 'Golden Fool', author: 'Robin Hobb', cover: 'golden-fool.jpg', note: "Book 2. A royal betrothal hinges on a dragon's head.", genres: ['Fantasy'] },
+      { asin: '0553582461', title: "Fool's Fate", author: 'Robin Hobb', cover: 'fools-fate.jpg', note: 'Book 3. The hunt for the dragon Icefyre, and the end of the road.', genres: ['Fantasy'] },
     ],
   },
   {
