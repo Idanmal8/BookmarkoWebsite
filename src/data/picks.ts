@@ -105,11 +105,18 @@ export const shelves: Shelf[] = [
     ],
   },
   {
-    id: 'fun',
-    title: 'Pure fun',
-    subtitle: 'For when you need to laugh out loud.',
+    id: 'dcc',
+    title: 'Dungeon Crawler Carl',
+    subtitle: 'Matt Dinniman. For when you need to laugh out loud.',
     picks: [
-      { asin: 'B08BKGYQXW', title: 'Dungeon Crawler Carl', author: 'Matt Dinniman', cover: 'dungeon-crawler-carl.jpg', note: "Earth's gone. Survive the dungeon, live on TV.", format: 'Kindle', genres: ['Fantasy', 'Funny'] },
+      { asin: 'B08BKGYQXW', title: 'Dungeon Crawler Carl', author: 'Matt Dinniman', cover: 'dungeon-crawler-carl.jpg', note: "Book 1. Earth's gone. Survive the dungeon, live on TV.", format: 'Kindle', genres: ['Fantasy', 'Funny'] },
+      { asin: '0593820266', title: "Carl's Doomsday Scenario", author: 'Matt Dinniman', cover: 'dcc-2-carls-doomsday-scenario.jpg', note: 'Book 2. Deeper floors, nastier sponsors.', genres: ['Fantasy', 'Funny'] },
+      { asin: '0593820282', title: "The Dungeon Anarchist's Cookbook", author: 'Matt Dinniman', cover: 'dcc-3-dungeon-anarchists-cookbook.jpg', note: 'Book 3. The train floor. Carl builds a lot of bombs.', genres: ['Fantasy', 'Funny'] },
+      { asin: '0593955978', title: 'The Gate of the Feral Gods', author: 'Matt Dinniman', cover: 'dcc-4-gate-of-the-feral-gods.jpg', note: 'Book 4. The gods join the game.', genres: ['Fantasy', 'Funny'] },
+      { asin: '0593955994', title: "The Butcher's Masquerade", author: 'Matt Dinniman', cover: 'dcc-5-butchers-masquerade.jpg', note: 'Book 5. A hunting floor where the crawlers are the prey.', genres: ['Fantasy', 'Funny'] },
+      { asin: '059395601X', title: 'The Eye of the Bedlam Bride', author: 'Matt Dinniman', cover: 'dcc-6-eye-of-the-bedlam-bride.jpg', note: 'Book 6. New floor, new rules, same Carl.', genres: ['Fantasy', 'Funny'] },
+      { asin: 'B0F74CH248', title: 'This Inevitable Ruin', author: 'Matt Dinniman', cover: 'dcc-7-this-inevitable-ruin.jpg', note: 'Book 7. Carl takes the fight to the people running the show.', genres: ['Fantasy', 'Funny'] },
+      { asin: 'B0FY26HLTD', title: 'A Parade of Horribles', author: 'Matt Dinniman', cover: 'dcc-8-a-parade-of-horribles.jpg', note: 'Book 8. The newest one.', genres: ['Fantasy', 'Funny'] },
     ],
   },
 ]
