@@ -204,7 +204,12 @@ function trackCoffeeClick() {
   .bar__small a { padding: 11px 6px; color: inherit; font-weight: 600; font-size: 15px; text-decoration: none; }
   .bar__fold { max-height: calc(100svh - 96px); overflow-y: auto; }
 }
-@media (max-width: 760px) { .bar { padding: 0 12px; } }
+@media (max-width: 760px) {
+  .bar { padding: 0 12px; --bar-glass: rgba(255, 255, 255, .94); }
+  .bar--dark { --bar-glass: rgba(20, 22, 48, .9); }
+  /* Frosting what is behind the bar is redone on every scrolled frame, which phones drop frames over. */
+  .bar__card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 @media (max-width: 430px) { .bar__wordmark { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .bar__card, .bar__panel, .bar--open .bar__panel, .bar__why svg { transition: none; }

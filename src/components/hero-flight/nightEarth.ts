@@ -10,7 +10,8 @@ const LON0 = 14 // where the globe starts: Europe under Boo, as in the still
 const LAT0 = 14
 const TILT = -12
 const TURN = 1.2 // degrees a second; a whole turn in five minutes
-const FRAME = 1000 / 30 // it moves a fraction of a pixel a frame, so 30 a second is smooth and half the work
+// It moves a fraction of a pixel a frame, so few are enough: 30 a second, and 15 on a phone, where the globe is small.
+const FRAME = 1000 / (window.matchMedia('(max-width: 760px)').matches ? 15 : 30)
 
 export interface EarthOptions {
   land: string // the world map: sea 0, land 170, ice 255
@@ -51,6 +52,7 @@ const GLOBE_FRAG = `
   uniform float lon0;
   uniform float px;
   uniform vec2 texel;
+  uniform vec2 foot;
   varying vec2 v;
 
   vec4 ramp4(float t, float a, vec4 ca, float b, vec4 cb, float c, vec4 cc, float d, vec4 cd) {
@@ -92,7 +94,7 @@ const GLOBE_FRAG = `
     col = mix(col, limb.rgb, limb.a);
 
     float a = inside + air.a * (1.0 - inside);
-    gl_FragColor = vec4(col * inside + air.rgb * air.a * (1.0 - inside), a);
+    gl_FragColor = vec4(col * inside + air.rgb * air.a * (1.0 - inside), a) * clamp((gl_FragCoord.y - foot.x) / foot.y, 0.0, 1.0);
   }
 `
 
@@ -132,13 +134,18 @@ const LIGHT_VERT = `
 `
 
 const LIGHT_FRAG = `
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+  precision highp float;
+  #else
   precision mediump float;
+  #endif
+  uniform vec2 foot;
   varying vec4 colour;
   varying float across;
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
     float k = across > 0.0 ? exp(-0.5 * (d * across) * (d * across)) : 1.0 - smoothstep(0.6, 1.0, d);
-    gl_FragColor = colour * k;
+    gl_FragColor = colour * k * clamp((gl_FragCoord.y - foot.x) / foot.y, 0.0, 1.0);
   }
 `
 
@@ -230,18 +237,22 @@ export async function mountEarth(canvas: HTMLCanvasElement, opts: EarthOptions):
     px: gl.getUniformLocation(globe, 'px'),
     texel: gl.getUniformLocation(globe, 'texel'),
     land: gl.getUniformLocation(globe, 'land'),
+    foot: gl.getUniformLocation(globe, 'foot'),
   }
   const l = {
     light: gl.getAttribLocation(lamps, 'light'),
     lon0: gl.getUniformLocation(lamps, 'lon0'),
     unit: gl.getUniformLocation(lamps, 'unit'),
     halo: gl.getUniformLocation(lamps, 'halo'),
+    foot: gl.getUniformLocation(lamps, 'foot'),
   }
 
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
   let size = 0
+  // The hero fades out over its last 16%. Drawn into the globe here: a CSS mask over a live canvas is redone every frame.
+  let foot: [number, number] = [-1, 1]
   function fit() {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
     const next = Math.round(canvas.clientWidth * dpr)
@@ -259,6 +270,7 @@ export async function mountEarth(canvas: HTMLCanvasElement, opts: EarthOptions):
       const right = Math.min(size, (room.right - box.left) * k)
       const top = Math.max(0, (room.top - box.top) * k)
       const bottom = Math.min(size, (room.bottom - box.top) * k)
+      foot = [size - (room.bottom - box.top) * k, 0.16 * room.height * k]
       if (right > left && bottom > top) {
         gl!.enable(gl!.SCISSOR_TEST)
         gl!.scissor(Math.floor(left), Math.floor(size - bottom), Math.ceil(right - left), Math.ceil(bottom - top))
@@ -281,6 +293,7 @@ export async function mountEarth(canvas: HTMLCanvasElement, opts: EarthOptions):
     gl!.uniform1f(g.px, 1.5 / (size * BALL))
     gl!.uniform2f(g.texel, 1 / map.width, 1 / map.height)
     gl!.uniform1i(g.land, 0)
+    gl!.uniform2f(g.foot, foot[0], foot[1])
     gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4)
     gl!.disableVertexAttribArray(g.corner)
 
@@ -290,6 +303,7 @@ export async function mountEarth(canvas: HTMLCanvasElement, opts: EarthOptions):
     gl!.vertexAttribPointer(l.light, 3, gl!.FLOAT, false, 0, 0)
     gl!.uniform1f(l.lon0, lon0)
     gl!.uniform1f(l.unit, size / 1000)
+    gl!.uniform2f(l.foot, foot[0], foot[1])
     for (const halo of [1, 0]) {
       gl!.uniform1f(l.halo, halo)
       gl!.drawArrays(gl!.POINTS, 0, count)

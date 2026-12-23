@@ -21,6 +21,9 @@ import GinieSection from './GinieSection.vue'
 import Reviews from './Reviews.vue'
 import Quote from './Quote.vue'
 import Finale from './Finale.vue'
+import { useRestOffScreen } from '@/composables/useRestOffScreen'
+
+useRestOffScreen('main > section')
 
 // The browser looks for the #section in the address before this chunk has arrived.
 onMounted(() => {

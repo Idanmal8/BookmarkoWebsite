@@ -28,7 +28,12 @@ const PAGE = "#ffffff", PAGE_D = "#d3dbf0", INK = "#14193a";
 // lets the real cover be the surprise. Its board colour, then its label and spine bands, a lighter grey.
 const GENERIC = ["#959ba8"], ACCENT = "#c9cdd6";
 const tones = c => ({top: mixHex(c, "#ffffff", 0.24), lit: c, shade: mixHex(c, "#05050a", 0.42)});     // three flat tones, as in the float scene (the shade is toward black, so a dark book stays dark and neutral)
-function makeBook(generic) {
+// Every style write goes through here: the scene runs each frame, and most of what it says has not changed since the last.
+// Writing it anyway makes the browser restyle and repaint the book's faces for nothing, which phones cannot keep up with.
+const put = (el, prop, value) => { const was = el._put ??= {}, v = String(value); if (was[prop] !== v) { was[prop] = v; el.style[prop] = v; } };
+const alpha = v => v.toFixed(3);
+// `rough`: fewer faces round the curves, for the trail's fading copies on a phone.
+function makeBook(generic, rough = false) {
   const el = document.createElement("div"); el.className = "hf-book";
   const faces = [];
   const add = (cls, kind, w, h, tf, n, c) => {
@@ -41,7 +46,7 @@ function makeBook(generic) {
   let along = 0;                             // how far round the spine each of its faces starts, from its back edge
   // The outline seen from the head, going round, as (x, z): front cover at z = t, spine at x = -w. Its corners are
   // true arcs cut into short faces, so the back reads as round and the board edges as eased, with no hard chamfer.
-  const arc = (key, cx, cz, r, a0, a1, n) => { for (let i = 0; i < n; i++) { const A = deg(lerp(a0, a1, i / n)), B = deg(lerp(a0, a1, (i + 1) / n));
+  const arc = (key, cx, cz, r, a0, a1, fine) => { const n = rough ? fine / 4 : fine; for (let i = 0; i < n; i++) { const A = deg(lerp(a0, a1, i / n)), B = deg(lerp(a0, a1, (i + 1) / n));
     segs.push([key, [cx + r * Math.cos(A), cz + r * Math.sin(A)], [cx + r * Math.cos(B), cz + r * Math.sin(B)]]); } };
   segs.push(["front", [-w + RD, t], [w - RB, t]]);      arc("edge", w - RB, t - RB, RB, 90, 0, 4);
   segs.push(["fore", [w, t - RB], [w, -t + RB]]);        arc("edge", w - RB, -t + RB, RB, 0, -90, 4);
@@ -71,6 +76,7 @@ function makeBook(generic) {
   }
   const front = walls.front, cov = front.querySelector(".hf-cov"), imgs = [...cov.querySelectorAll("img")];
   front.querySelectorAll(".hf-gen i").forEach(i => { i.style.background = ACCENT; });
+  const gen = front.querySelector(".hf-gen"), groove = front.querySelector(".hf-groove"), shine = front.querySelector(".hf-shine");
   const book = {el, faces, generic, tone: tones(generic), real: null, revealed: 0, top: 0, from: generic, fadeAt: -9, k: 1};
   // A new jacket is laid over the one it replaces and comes up through it (the owner: the change should be smoother,
   // "maybe opacity change fast"). Cover and spine go together.
@@ -85,20 +91,20 @@ function makeBook(generic) {
   };
   book.fade = now => {
     book.k = ease((now - book.fadeAt) / COVER_FADE);
-    imgs[book.top].style.opacity = book.k; imgs[book.top ^ 1].style.opacity = 1;
-    for (const f of spineArt) { f.lays[book.top].style.opacity = book.k; f.lays[book.top ^ 1].style.opacity = 1; }
+    put(imgs[book.top], "opacity", alpha(book.k)); put(imgs[book.top ^ 1], "opacity", 1);
+    for (const f of spineArt) { put(f.lays[book.top], "opacity", alpha(book.k)); put(f.lays[book.top ^ 1], "opacity", 1); }
   };
   book.reveal = r => {                      // 0: the plain book, 1: the real one
     book.revealed = r;
-    cov.style.opacity = ease(r * 1.6);
-    front.querySelector(".hf-gen").style.opacity = 1 - ease(r * 1.6);
-    front.querySelector(".hf-groove").style.opacity = ease(r);
-    for (const f of spineArt) f.art.style.opacity = ease(r * 1.6);
-    for (const band of bands) band.style.opacity = 1 - ease(r * 1.6);      // the plain book's bands give way to the printed spine
+    const on = alpha(ease(r * 1.6)), off = alpha(1 - ease(r * 1.6));
+    put(cov, "opacity", on);
+    put(gen, "opacity", off);
+    put(groove, "opacity", alpha(ease(r)));
+    for (const f of spineArt) put(f.art, "opacity", on);
+    for (const band of bands) put(band, "opacity", off);      // the plain book's bands give way to the printed spine
     if (book.real) book.tone = tones(mixHex(generic, mixHex(book.from, book.real.colour, book.k), ease(r)));
-    const s = front.querySelector(".hf-shine");
-    s.style.opacity = r > 0 && r < 1 ? Math.sin(Math.PI * r) : 0;
-    s.style.left = lerp(-60, 120, r) + "%";
+    put(shine, "opacity", r > 0 && r < 1 ? alpha(Math.sin(Math.PI * r)) : 0);
+    put(shine, "transform", `translateX(${(lerp(-60, 120, r) / 0.46).toFixed(1)}%) skewX(-14deg)`);      // across the cover; it is 46% as wide
   };
   book.place = (x, y, scale, q, opacity) => {
     const m = qMat(q), tn = book.tone;
@@ -110,14 +116,15 @@ function makeBook(generic) {
       // A face that points away from the eye is not drawn. Done here and not with backface-visibility, which
       // Chrome did not apply to these faces: the front cover showed mirrored through the back of the book.
       const seen = n[0] * -c[0] + n[1] * -c[1] + n[2] * (1300 - c[2]) > 0;
-      f.el.style.visibility = seen ? "visible" : "hidden";
+      put(f.el, "visibility", seen ? "visible" : "hidden");
       if (!seen) continue;
       // Flat tones, as the float scene's books: a face slides between its lit and its shaded colour as it turns.
-      const b = clamp01((n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2] + 0.2) / 0.8);
-      if (f.kind === "pages") f.el.style.background = mixHex(PAGE_D, PAGE, b);
-      else if (f.kind === "top") { f.el.style.background = mixHex(tn.lit, tn.top, b); f.inner.style.background = mixHex(PAGE_D, PAGE, 0.5 + 0.5 * b); }
-      else f.el.style.background = mixHex(tn.shade, tn.lit, b);
-      f.sh.style.opacity = f.kind === "front" || f.art ? (1 - b) * 0.34 * book.revealed : 0;      // a cover or spine picture is dimmed the same way
+      // In steps too small to see, so a book that only sways does not repaint its faces every frame.
+      const b = Math.round(clamp01((n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2] + 0.2) / 0.8) * 64) / 64;
+      if (f.kind === "pages") put(f.el, "backgroundColor", mixHex(PAGE_D, PAGE, b));
+      else if (f.kind === "top") { put(f.el, "backgroundColor", mixHex(tn.lit, tn.top, b)); put(f.inner, "backgroundColor", mixHex(PAGE_D, PAGE, 0.5 + 0.5 * b)); }
+      else put(f.el, "backgroundColor", mixHex(tn.shade, tn.lit, b));
+      put(f.sh, "opacity", f.kind === "front" || f.art ? alpha((1 - b) * 0.34 * book.revealed) : 0);      // a cover or spine picture is dimmed the same way
     }
   };
   return book;
@@ -162,7 +169,7 @@ function makeSpine(im, cover, colour) {
   g.textAlign = "right"; g.fillText(author, ch * 0.94, 0);
   g.globalAlpha = 0.5; g.fillRect(ch * 0.075 + room + ch * 0.03, -cw * 0.012, ch * 0.028, cw * 0.024); g.globalAlpha = 1;
   g.restore();
-  return c.toDataURL("image/jpeg", 0.9);
+  return new Promise(done => c.toBlob(b => done(URL.createObjectURL(b)), "image/jpeg", 0.9));      // a short address: it is set on every face of the spine
 }
 
 function loadCovers(COVERS) {                   // all at once (on a slow line one after another adds up); one that fails is left out
@@ -173,7 +180,7 @@ function loadCovers(COVERS) {                   // all at once (on a slow line o
     const d = g.getImageData(0, 0, 3, 36).data; let r = 0, gr = 0, b = 0;
     for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; }
     const n = d.length / 4, hex = v => Math.round(v / n).toString(16).padStart(2, "0"), colour = "#" + hex(r) + hex(gr) + hex(b);
-    return {src: cover.src, colour, spine: makeSpine(im, cover, colour)};
+    return {src: cover.src, colour, spine: await makeSpine(im, cover, colour)};
   })).then(all => all.filter(r => r.status === "fulfilled").map(r => r.value));
 }
 
@@ -203,6 +210,7 @@ const WIND_PEAK = 0.5, WIND_RISE = 38;  // how visible a streak gets at its stro
 const HOVER = 9;                         // how far she rises and falls as she hovers, in her artboard's px
 const AT90 = 1 - Math.pow(1 - P_REVEAL, 1 / POWER);     // the share of the flight's time at which it is 90% of the way
 const T_REVEAL = T_REL + AT90 * FLIGHT;
+const PITCH_LONG = T_REL + FLIGHT + 0.5;  // by now she has thrown it and is only hovering
 // Photo motion (the owner: "make the book disappear and come back over and over again like its a photo motion video
 // effect"): on its way the book is not seen moving. It is seen held still at one spot, is gone, and is seen again
 // further along, bigger and turned further, like a burst of photographs. Each cover change blinks the same way.
@@ -215,7 +223,8 @@ const STILLS = {4: [[30, -13], [125, 117], [250, 297], [395, 360]], 5: [[30, -13
 const FAST = [0.32, 0.66, 1.02, 1.42];
 // The trail: copies of the book a little behind it, each fainter than the one before. [seconds between copies, how many, the first one's strength]
 const TRAILS = {1: [0.04, 3, 0.34], 2: [0.034, 7, 0.52], 3: [0.04, 12, 0.56]};
-const trailOf = v => { const [gap, n, a] = TRAILS[v]; return Array.from({length: n}, (_, j) => [gap * (j + 1), a * Math.pow(1 - j / n, 1.4)]); };     // after the first cover: more covers in quick succession...
+const PHONE_TRAIL = [0.045, 5, 0.52];         // the same length of trail from fewer copies
+const trailOf = v => { const [gap, n, a] = v; return Array.from({length: n}, (_, j) => [gap * (j + 1), a * Math.pow(1 - j / n, 1.4)]); };     // after the first cover: more covers in quick succession...
 const EVERY = 2.4, SPIN = 0.95, COVER_FADE = 0.2;      // a cover change by a turn: how often, how long the turn takes; and how long one jacket takes to melt into the next
 const glide = t => { t = clamp01(t); return t * t * t * (t * (6 * t - 15) + 10); };      // starts and stops with no jolt at all
 const swell = d => d < 0 ? 0 : (d / 0.1) * Math.exp(1 - d / 0.1);      // rises and dies away, with no jump at its start                        // ...then one every so often, each brought in by a quick full turn
@@ -232,6 +241,7 @@ const facing = (inPlane, flip) => qMul(qAxis([0, 0, 1], deg(inPlane)), qMul(Q_FA
 export function mountToss(stage, opts) {
   const wind = stage.appendChild(document.createElement("div")); wind.className = "hf-wind";
   const picture = stage.appendChild(document.createElement("img")); picture.className = "hf-boo"; picture.alt = ""; picture.src = opts.boo;
+  const halo = stage.appendChild(document.createElement("canvas")); halo.className = "hf-boo"; halo.style.visibility = "hidden";
   const canvas = stage.appendChild(document.createElement("canvas")); canvas.className = "hf-boo"; canvas.style.visibility = "hidden";
   const layer = stage.appendChild(document.createElement("div")); layer.className = "hf-books";
   let live = null, covers = null, alive = true;      // live: the runtime and her artboard, once they have come
@@ -250,7 +260,7 @@ export function mountToss(stage, opts) {
   })();
   const coversReady = slow.then(() => loadCovers(opts.covers)).then(c => { covers = c; });
 
-  let vw, vh, boo, step;
+  let vw, vh, boo, step, edge;                       // edge: how wide the white line round her is, in her canvas's own pixels
   const narrow = () => vw < 760;                     // a phone: the words sit above, she and the book share what is left
   function layout() {
     vw = stage.clientWidth; vh = stage.clientHeight;
@@ -261,11 +271,25 @@ export function mountToss(stage, opts) {
     // the Flight paywall: it lifts her pale body off the pale page. It is drawn round whatever her canvas holds, so
     // her hands and her cape get it too.
     const rim = Math.max(2, 4.6 * boo.s);
-    const look = `left:${boo.x}px;top:${boo.y}px;width:${cw}px;height:${ch}px;filter:` + [[rim, 0], [-rim, 0], [0, rim], [0, -rim]].map(([x, y]) => `drop-shadow(${x}px ${y}px 0 #fff)`).join(" ");
-    canvas.style.cssText = look + `;visibility:${live ? "visible" : "hidden"}`;
+    // The still wears it as four shadow filters. On the live canvas those would be worked out again every frame, the
+    // slowest thing a phone can be asked for here, so there it is drawn on a canvas of its own behind her (drawHalo).
+    const spot = `left:${boo.x}px;top:${boo.y}px;width:${cw}px;height:${ch}px`;
+    const look = spot + ";filter:" + [[rim, 0], [-rim, 0], [0, rim], [0, -rim]].map(([x, y]) => `drop-shadow(${x}px ${y}px 0 #fff)`).join(" ");
+    canvas.style.cssText = spot + `;visibility:${live ? "visible" : "hidden"}`;
     picture.style.cssText = look + `;visibility:${live ? "hidden" : "visible"}`;
     const pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
+    const k = pw / cw, pad = Math.ceil(rim * k) + 1;
+    edge = {pad, off: rim * k};
+    halo.style.cssText = `left:${boo.x - pad / k}px;top:${boo.y - pad / k}px;width:${cw + 2 * pad / k}px;height:${ch + 2 * pad / k}px;visibility:${live ? "visible" : "hidden"}`;
+    if (halo.width !== pw + 2 * pad || halo.height !== ph + 2 * pad) { halo.width = pw + 2 * pad; halo.height = ph + 2 * pad; }
     if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }      // setting a canvas's size wipes it, even to the same size
+  }
+  const ink = halo.getContext("2d");
+  function drawHalo() {                              // her outline: her own picture set down all round itself, then turned white
+    const {pad, off} = edge;
+    ink.globalCompositeOperation = "source-over"; ink.clearRect(0, 0, halo.width, halo.height);
+    for (const x of [-off, 0, off]) for (const y of [-off, 0, off]) if (x || y) ink.drawImage(canvas, pad + x, pad + y);
+    ink.globalCompositeOperation = "source-in"; ink.fillStyle = "#fff"; ink.fillRect(0, 0, halo.width, halo.height);
   }
   layout();
   const ro = new ResizeObserver(() => { layout(); if (step) step(0); }); ro.observe(stage);
@@ -274,6 +298,7 @@ export function mountToss(stage, opts) {
   const bigScale = () => (narrow() ? Math.min(vh * 0.27, vw * 0.4 * 1.45) : Math.min(vh * 0.6, vw * 0.3 * 1.5)) / H;
   const target = () => narrow() ? {x: vw * 0.66, y: vh * 0.6} : {x: vw * 0.745, y: vh * 0.5};
   const between = (p, q, k) => ({x: lerp(p.x, q.x, k), y: lerp(p.y, q.y, k)});
+  let owed = 0, skip = false;                        // time her animation has not been given yet; whether this frame is hers
   let clock = 0, T = 0, pitching = false;            // clock: since she started in; T: since the pitch began
   function bodyAt() {                                // where her picture is carried: her flight in, then hovering on the spot
     const k = arrive(clock / ENTER), from = boo.x + boo.w * 1.08;
@@ -288,8 +313,14 @@ export function mountToss(stage, opts) {
     return {x: boo.x + lerp(A_[0], B_[0], k) * boo.s + bd.dx, y: boo.y + lerp(A_[1], B_[1], k) * boo.s + bd.dy, tilt: lerp(A_[2], B_[2], k)};
   };
   const book = makeBook(GENERIC[0]); layer.appendChild(book.el);
-  let shown = -1, ghosts = [];
-  const V = 2;                                       // the trail the owner liked ("More trail")
+  let shown = -1;
+  const phone = narrow();
+  const TRAIL = trailOf(phone ? PHONE_TRAIL : TRAILS[2]);      // 2: the trail the owner liked ("More trail")
+  // Made before the throw, not during it: building them mid flight cost frames at the one moment that must be smooth.
+  const ghosts = TRAIL.map(() => {                   // the fade is on a wrapper: opacity on the book itself would flatten it
+    const wrap = document.createElement("div"); wrap.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;display:none";
+    const g = makeBook(GENERIC[0], phone); wrap.appendChild(g.el); layer.insertBefore(wrap, layer.firstChild); return {wrap, book: g};
+  });
 
   function coverAt(tau) {                            // since the first real cover: which cover, and how the change shows
     let index = 0, pulse = 0, turn = 0, kick = 0;
@@ -306,8 +337,13 @@ export function mountToss(stage, opts) {
     clock += dt;
     if (!pitching && live && covers?.length && clock >= ENTER + SETTLE) pitching = true;
     if (pitching) T += dt;
-    if (live) {
-      if (canvas.style.visibility !== "visible") { canvas.style.visibility = "visible"; picture.style.visibility = "hidden"; }
+    // On a phone, once the pitch is over only her cape moves, and every other frame is enough for that. Where she is
+    // carried still moves every frame.
+    if (live) owed += dt;                            // none is owed for the wait before she loaded, or she would skip her throw
+    const rest = phone && T > PITCH_LONG && (skip = !skip);
+    if (live && !rest) {
+      const dt = owed; owed = 0;
+      if (canvas.style.visibility !== "visible") { canvas.style.visibility = halo.style.visibility = "visible"; picture.style.visibility = "hidden"; }
       const {rt, ab, pitch, cape, renderer} = live;
       pitch.advance(pitching ? dt : 0); pitch.apply(1);      // played once, it rests on its last frame
       cape.advance(dt); cape.apply(1);
@@ -315,18 +351,20 @@ export function mountToss(stage, opts) {
       renderer.clear(); renderer.save();
       renderer.align(rt.Fit.contain, rt.Alignment.center, {minX: 0, minY: 0, maxX: canvas.width, maxY: canvas.height}, ab.bounds);
       ab.draw(renderer); renderer.restore(); if (renderer.flush) renderer.flush();
+      rt.resolveAnimationFrame?.();                  // her drawing reaches her canvas now, so the outline is of this frame
+      drawHalo();
     }
 
     const body = bodyAt();
-    canvas.style.transform = picture.style.transform = `translate(${body.dx}px,${body.dy}px)`;
+    canvas.style.transform = halo.style.transform = picture.style.transform = `translate(${body.dx}px,${body.dy}px)`;
     {                                                // the wind slips back from her middle, along the way she is heading
       const z = boo.s, a_ = deg(PITCH.lean), mid = 88;      // her body's middle is this far up her from her hem, in artboard px
       const gust = 1 + 1.4 * arriving(clock / ENTER);       // stronger while she is still coming in fast
       wind.style.transform = `translate(${boo.x + (AB.ox + mid * Math.sin(a_)) * z + body.dx}px,${boo.y + (AB.oy - mid * Math.cos(a_)) * z + body.dy}px) rotate(${-WIND_RISE}deg)`;
       WIND.forEach(([side, len, pass, start], i) => {
         const k = (clock / pass + start) % 1, w = len * z * (0.55 + 0.75 * k) * gust, el = streaks[i];      // it lengthens as it falls behind
-        el.style.width = w + "px"; el.style.height = Math.max(2, 4.5 * z) + "px";
-        el.style.transform = `translate(${(-74 - 150 * k) * z - w}px,${(side - 14) * z}px)`;
+        put(el, "width", len * z + "px"); put(el, "height", Math.max(2, 4.5 * z) + "px");      // set once; it is stretched, not resized
+        el.style.transform = `translate(${(-74 - 150 * k) * z - w}px,${(side - 14) * z}px) scaleX(${w / (len * z)})`;
         el.style.opacity = Math.min(0.85, WIND_PEAK * gust * Math.pow(Math.sin(Math.PI * k), 1.5));
       });
     }
@@ -342,18 +380,13 @@ export function mountToss(stage, opts) {
         return {x: at_.x, y: at_.y, scale: s0 * far_ / (far_ - (far_ - 1) * p_), q: facing(lerp(r.tilt, 405, u_), 720 * u_), real: clamp01((p_ - P_MID) / P_MELT)}; };
       const Tf = T, show = true, pop = 0, still = -1, FLIP = 720;
       {
-        const TRAIL = trailOf(V);
         for (let j = 0; j < TRAIL.length; j++) {
           const Tp = T - TRAIL[j][0];                // where the book was a moment ago
-          if (Tp <= T_REL || Tp >= T_REVEAL) { if (ghosts[j]) ghosts[j].wrap.style.display = "none"; continue; }
-          if (!ghosts[j]) {                          // the fade is on a wrapper: opacity on the book itself would flatten it
-            const wrap = document.createElement("div"); wrap.style.cssText = "position:absolute;left:0;top:0;width:0;height:0";
-            const g = makeBook(GENERIC[0]); wrap.appendChild(g.el); layer.insertBefore(wrap, layer.firstChild); ghosts[j] = {wrap, book: g};
-          }
+          if (Tp <= T_REL || Tp >= T_REVEAL) { put(ghosts[j].wrap, "display", "none"); continue; }
           const ps = prePose(Tp), copy = ghosts[j].book;
           if (!copy.real) copy.setCover(covers[0], 0);
           copy.fade(T); copy.reveal(ps.real);      // a copy looks as the book did when it was there
-          ghosts[j].wrap.style.display = ""; ghosts[j].wrap.style.opacity = TRAIL[j][1]; ghosts[j].book.place(ps.x, ps.y, ps.scale, ps.q, 1);
+          put(ghosts[j].wrap, "display", "block"); put(ghosts[j].wrap, "opacity", TRAIL[j][1]); ghosts[j].book.place(ps.x, ps.y, ps.scale, ps.q, 1);
         }
       }
       const t = (Tf - T_REL) / FLIGHT, tau = Tf - T_REVEAL;
@@ -408,5 +441,5 @@ export function mountToss(stage, opts) {
     Promise.race([picture.decode(), ready]).catch(() => ready).then(() => { started = true; }, () => {});
     tick();
   }
-  return { destroy() { alive = false; ro.disconnect(); io.disconnect(); wind.remove(); picture.remove(); canvas.remove(); layer.remove(); } };
+  return { destroy() { alive = false; ro.disconnect(); io.disconnect(); wind.remove(); picture.remove(); halo.remove(); canvas.remove(); layer.remove(); covers?.forEach(c => URL.revokeObjectURL(c.spine)); } };
 }
