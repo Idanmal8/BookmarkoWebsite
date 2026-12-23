@@ -30,6 +30,8 @@ import { renderMarkdown } from '../src/utils/markdown'
 import { ORIGIN, OG_DEFAULT, ORG_NODE, PERSON_ID, twitterImageFor, urlFor, esc, clamp, type ApiPost } from './seo-shared'
 import { ampDocument, ampRouteFor } from './amp'
 import { shelves, amazonUrl } from '../src/data/picks'
+import { guides, type Guide } from '../src/data/guides'
+import { assertNoDashes, guideBody, guideHead, plainText } from '../src/utils/guideHtml'
 
 interface Page {
   /** Route path, always leading-slash and never trailing-slash (except '/'). */
@@ -139,12 +141,56 @@ function postPage(post: ApiPost): Page {
   }
 }
 
+/** A reading guide. Its body is the very HTML `GuidePage.vue` shows. */
+function guidePage(guide: Guide): Page {
+  assertNoDashes(guide)
+  const { route } = guide
+  return {
+    route,
+    title: `${guide.title} | Bookmarko`,
+    description: guide.description,
+    image: OG_DEFAULT,
+    ogType: 'article',
+    lastmod: guide.updated,
+    jsonLd: [
+      { '@type': 'Person', '@id': PERSON_ID, name: 'Idan Malka', url: urlFor('/idan'), jobTitle: 'Founder of Bookmarko', worksFor: { '@id': `${ORIGIN}/#org` } },
+      {
+        '@type': 'Article',
+        headline: guide.h1,
+        description: guide.description,
+        abstract: plainText(guide.answer),
+        image: OG_DEFAULT,
+        datePublished: guide.published,
+        dateModified: guide.updated,
+        inLanguage: 'en',
+        author: { '@id': PERSON_ID },
+        publisher: { '@id': `${ORIGIN}/#org` },
+        mainEntityOfPage: urlFor(route),
+        citation: guide.sources.map((s) => ({ '@type': 'CreativeWork', name: s.text, url: s.url })),
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: guide.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plainText(f.a) } })),
+      },
+      breadcrumb([
+        { name: 'Home', route: '/' },
+        { name: guide.nav, route },
+      ]),
+    ],
+    body:
+      `<article>${guideHead(guide)}${guideBody(guide)}</article><nav>` +
+      guides.filter((g) => g !== guide).map((g) => `<a href="${g.route}/">${esc(g.nav)}</a> `).join('') +
+      '</nav>',
+  }
+}
+
 function staticPages(posts: ApiPost[]): Page[] {
   const blogList = posts
     .map((p) => `<li><a href="/blog/${encodeURIComponent(p.slug as string)}/">${esc(p.title || p.bookTitle)}</a></li>`)
     .join('')
 
   return [
+    ...guides.map(guidePage),
     {
       route: '/blog',
       title: 'Book Reviews & Reading Notes | Bookmarko Blog',
@@ -336,6 +382,8 @@ const HOME_BODY = [
   '<p>Reviews readers left on Google Play.</p>',
   '<p><a href="https://apps.apple.com/us/app/bookmarko/id6762641879">Download Bookmarko on the App Store</a>',
   ' · <a href="https://play.google.com/store/apps/details?id=com.idanmal.bookmarko">Get Bookmarko on Google Play</a></p>',
+  // The menu's and the footer's links.
+  `<nav>${guides.map((g) => `<a href="${g.route}/">${esc(g.nav)}</a>`).join(' ')} <a href="/blog/">Blog</a> <a href="/roadmap/">Requests</a></nav>`,
 ].join('')
 
 /**
@@ -395,6 +443,7 @@ function headFor(page: Page): string {
 function sitemap(posts: ApiPost[]): string {
   const urls: { loc: string; lastmod?: string; priority: string }[] = [
     { loc: urlFor('/'), priority: '1.0' },
+    ...guides.map((g) => ({ loc: urlFor(g.route), lastmod: g.updated, priority: '0.9' })),
     { loc: urlFor('/blog'), priority: '0.8' },
     { loc: urlFor('/roadmap'), priority: '0.6' },
     { loc: urlFor('/changelog'), priority: '0.5' },

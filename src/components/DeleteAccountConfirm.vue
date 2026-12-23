@@ -74,7 +74,7 @@ function cancel() {
 
 <style scoped>
 .delete-section {
-  padding: 4rem 0 6rem;
+  padding: 7rem 0 6rem;
 }
 
 .delete-container {

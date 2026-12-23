@@ -18,8 +18,9 @@
       <Unsubscribe v-else-if="route === 'newsletter-unsubscribe'" kind="newsletter" />
       <BlogPost v-else-if="route === 'blog-post'" :slug="blogSlug" />
       <Blog v-else-if="route === 'blog'" />
+      <GuidePage v-else-if="route === 'guide' && guide" :guide="guide" />
       <template v-else>
-        <HeroFlight />
+        <HeroFlight data-nav="dark" />
         <AppShowcase />
         <ReadingPath />
         <QuestsBadges />
@@ -27,10 +28,10 @@
         <GinieSection />
         <Reviews />
         <Quote />
-        <Finale />
+        <Finale data-nav="dark" />
       </template>
     </main>
-    <Footer v-if="route !== 'email-confirmed' && route !== 'new-design' && route !== 'links' && route !== 'picks'" />
+    <Footer data-nav="dark" v-if="route !== 'email-confirmed' && route !== 'new-design' && route !== 'links' && route !== 'picks'" />
   </div>
 </template>
 
@@ -60,6 +61,8 @@ import LinkPage from './components/LinkPage.vue'
 import PicksPage from './components/PicksPage.vue'
 import Blog from './components/Blog.vue'
 import BlogPost from './components/BlogPost.vue'
+import GuidePage from './components/GuidePage.vue'
+import { guides } from './data/guides'
 
 type Route =
   | 'home'
@@ -76,6 +79,7 @@ type Route =
   | 'blog-post'
   | 'links'
   | 'picks'
+  | 'guide'
 
 /**
  * `/blog/:slug/amp` is a static AMP document (see `scripts/amp.ts`) that GitHub
@@ -92,6 +96,9 @@ type Route =
 const ampVariant = /^(\/blog\/[^/]+)\/amp\/?$/.exec(window.location.pathname)
 if (ampVariant) window.location.replace(`${ampVariant[1]}/`)
 
+/** The reading guide at this address, if there is one (`src/data/guides.ts`). */
+const guide = guides.find((g) => g.route === window.location.pathname.replace(/\/$/, ''))
+
 function resolveRoute(): Route {
   const params = new URLSearchParams(window.location.search)
   if (params.has('confirmed') || window.location.hash === '#confirmed') return 'email-confirmed'
@@ -107,6 +114,7 @@ function resolveRoute(): Route {
   if (path.toLowerCase() === '/newdesign') return 'new-design'
   if (path.toLowerCase() === '/idan') return 'links'
   if (path.toLowerCase() === '/idan/picks') return 'picks'
+  if (guide) return 'guide'
   if (path === '/blog') return 'blog'
   if (path.startsWith('/blog/')) return 'blog-post'
   return 'home'
