@@ -117,7 +117,7 @@ function trackShopClick(surface: string) {
   max-width: 1180px; margin: 24px auto 0;
   display: flex; justify-content: space-between; gap: 12px;
   font-size: 12px;
-  color: rgba(247,249,252,.45);
+  color: rgba(247,249,252,.6);
   position: relative;
   z-index: 2;
 }
@@ -168,7 +168,7 @@ function trackShopClick(surface: string) {
   flex-basis: 100%;
   margin: 8px 0 0;
   font-size: .78rem;
-  color: rgba(247,249,252,.45);
+  color: rgba(247,249,252,.6);
   line-height: 1.5;
 }
 </style>

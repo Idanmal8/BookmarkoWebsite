@@ -1,7 +1,7 @@
 <template>
   <!-- Idan's newsletter keeps its own cream strip. -->
   <nav v-if="variant === 'newsletter'" class="nav nav--newsletter">
-    <a href="/" class="nav__brand">
+    <a href="/" class="nav__brand" aria-label="Bookmarko home">
       <img :src="logoMark" alt="" class="nav__logo" />
       <span class="nav__wordmark">Bookmarko</span>
     </a>
@@ -13,7 +13,7 @@
   <header v-else ref="bar" class="bar" :class="{ 'bar--dark': dark, 'bar--open': open }" @keydown.esc="close(true)" @focusout="onFocusOut">
     <nav class="bar__card" aria-label="Main" @mouseleave="close()">
       <div class="bar__row">
-        <a href="/" class="bar__brand">
+        <a href="/" class="bar__brand" aria-label="Bookmarko home">
           <img :src="logo" alt="" class="bar__logo" />
           <span class="bar__wordmark">Bookmarko</span>
         </a>

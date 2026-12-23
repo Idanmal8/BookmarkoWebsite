@@ -21,7 +21,7 @@
 
     <div class="hf__copy">
       <h1 class="hf__title">Welcome <em>home,</em><br />reader.</h1>
-      <p class="hf__sub">Your whole shelf, finally in one place.</p>
+      <p class="hf__sub">The book tracker that turns reading into a game.</p>
       <div class="hf__stores" id="stores">
         <a class="hf__store" href="https://apps.apple.com/us/app/bookmarko/id6762641879?ct=site_hero" target="_blank" rel="noopener noreferrer"
            aria-label="Download Bookmarko on the App Store" @click="trackStoreClick('app_store', 'home_hero')">
@@ -58,7 +58,6 @@ import hailMary from '@/assets/Books/PHM.webp'
 import tomorrow from '@/assets/Books/TATAT.webp'
 import direBound from '@/assets/Books/DireBound.webp'
 import strangePictures from '@/assets/Books/StrangePictures.webp'
-import { mountToss } from './hero-flight/tossScene'
 import { mountEarth, type Earth } from './hero-flight/nightEarth'
 
 // The books the thrown one becomes, in turn. `type` is the lettering its spine is set in.
@@ -121,8 +120,10 @@ watch(earthCanvas, async el => {
   }
 }, { flush: 'post' })
 
-onMounted(() => {
-  if (!stage.value) return
+onMounted(async () => {
+  // Loaded after the first paint: Rive is most of the page's code, and the headline should not wait for it.
+  const { mountToss } = await import('./hero-flight/tossScene')
+  if (gone || !stage.value) return
   const at = import.meta.env.DEV ? params.get('at') : null      // a moment to look at, while developing
   const lag = import.meta.env.DEV ? Number(params.get('lag')) || 0 : 0      // ms the heavy parts are held back, to see a slow line
   scene = mountToss(stage.value, { riv: pitchRiv, boo: booStill, covers: COVERS, lag, still: at ? Number(at) : calm ? 3 : undefined })

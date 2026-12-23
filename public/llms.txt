@@ -7,7 +7,7 @@ Updated: December 2026
 ## What it does
 
 - Book tracking: want to read, reading, read and did not finish shelves, page by page progress, reading goals, streaks and reading stats
-- Goodreads import: one Goodreads export file brings over shelves, covers and ratings
+- Goodreads import: books, shelves, ratings and reviews, straight from a phone or from the export file
 - Ebook import: the ebooks a reader owns, from Google Drive and Dropbox
 - Built in reader: EPUB, PDF and CBZ comics and manga, with highlights
 - The Quest: a reading game with a daily path, quests, stars, gems and badges
@@ -30,13 +30,14 @@ Updated: December 2026
 - [Health benefits of reading books](https://bookmark-o.com/benefits-of-reading/): what the studies found, with sources and how strong each one is
 - [How to build a daily reading habit](https://bookmark-o.com/daily-reading-habit/): six steps and what habit research says
 - [Reading apps like Duolingo, compared](https://bookmark-o.com/gamified-reading-app/): Bookmarko, epup, FirstPage, ReadXP, Bookly and StoryGraph
+- [Goodreads alternatives](https://bookmark-o.com/goodreads-alternatives/): four apps compared, and how to bring your books along
+- [Book trackers that also read EPUB, PDF and manga](https://bookmark-o.com/book-tracker-with-ebook-reader/): Bookmarko, Leaf & Spine, PageBack and BookFusion
 
 ## Links
 
 - [Bookmarko on the App Store](https://apps.apple.com/us/app/bookmarko/id6762641879): iPhone and iPad
 - [Bookmarko on Google Play](https://play.google.com/store/apps/details?id=com.idanmal.bookmarko): Android
 - [Website](https://bookmark-o.com/)
-- [Changelog](https://bookmark-o.com/changelog/): every release in plain language
 - [Roadmap](https://bookmark-o.com/roadmap/): feature requests readers can vote on
 - [Privacy policy](https://bookmark-o.com/privacy.html)
 - [Terms of service](https://bookmark-o.com/terms.html)
