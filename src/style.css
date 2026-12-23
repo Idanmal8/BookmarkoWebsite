@@ -73,7 +73,6 @@ body {
   pointer-events: none;
   z-index: 100;
   opacity: .18;
-  mix-blend-mode: multiply;
   background-image:
     radial-gradient(circle at 1px 1px, rgba(17,24,39,.05) 1px, transparent 0),
     radial-gradient(circle at 7px 4px, rgba(17,24,39,.04) 1px, transparent 0);
@@ -81,6 +80,14 @@ body {
 }
 
 .serif { font-family: 'EB Garamond', Georgia, serif; }
+
+/* On a phone the grain is too faint to see, and a fixed layer over the whole page is not free. */
+@media (max-width: 760px) { .app-wrapper.home::before { display: none; } }
+
+/* A section off the screen rests (useRestOffScreen). The path's characters are animated pictures, which only stop
+   when they are not drawn. */
+.is-away, .is-away *, .is-away *::before, .is-away *::after { animation-play-state: paused !important; }
+.is-away .rp-scene { visibility: hidden; }
 
 /* Reveal-on-scroll */
 [data-reveal] {

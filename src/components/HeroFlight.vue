@@ -3,18 +3,23 @@
        with the welcome and the store buttons beside it, in a galaxy over the Earth at night. -->
   <section ref="section" class="hf" id="top">
     <div class="hf__world" aria-hidden="true">
-      <svg class="hf__stars" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
-        <circle v-for="(s, i) in stars" :key="i" :cx="s.x" :cy="s.y" :r="s.r" :class="{ 'hf__twinkle': s.twinkle }" :style="{ animationDelay: s.delay + 's', opacity: s.o }" />
-        <g v-for="(s, i) in sparkles" :key="'k' + i" :transform="`translate(${s.x} ${s.y}) scale(${s.k})`">
-          <path class="hf__glint" :style="{ animationDelay: s.delay + 's', animationDuration: s.dur + 's' }" d="M0 -10 C1 -3 3 -1 10 0 C3 1 1 3 0 10 C-1 3 -3 1 -10 0 C-3 -1 -1 -3 0 -10 Z" />
-        </g>
-      </svg>
+      <!-- Everything that holds still, faded at its foot once. What moves is laid over it, each a layer the graphics
+           chip can fade and turn by itself: inside the svg, every gleam repainted the whole sky. -->
+      <div class="hf__sky">
+        <svg class="hf__stars" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+          <circle v-for="(s, i) in stars.filter((s) => !s.twinkle)" :key="i" :cx="s.x" :cy="s.y" :r="s.r" :style="{ opacity: s.o }" />
+        </svg>
+        <img v-if="!earthLive" class="hf__earth" :src="earthNight" alt="" />
+      </div>
+      <div class="hf__gleams">
+        <i v-for="(s, i) in twinkles" :key="i" class="hf__twinkle" :class="{ 'is-side': s.side }" :style="s.at" />
+        <span v-for="(s, i) in glints" :key="'k' + i" :class="{ 'is-side': s.side }" :style="s.at"><svg class="hf__glint" :style="s.beat" viewBox="-10 -10 20 20"><path d="M0 -10 C1 -3 3 -1 10 0 C3 1 1 3 0 10 C-1 3 -3 1 -10 0 C-3 -1 -1 -3 0 -10 Z" /></svg></span>
+      </div>
       <span class="hf__comet" />
       <span class="hf__moon" />
       <!-- Earth at night behind Boo, turning slowly, dark so it sits in the galaxy and leaves the eye to her and
            the book. The still picture stands in where the browser cannot draw it. -->
       <canvas v-if="earthLive" ref="earthCanvas" class="hf__earth hf__earth--live" :class="{ 'is-on': earthOn }" />
-      <img v-else class="hf__earth" :src="earthNight" alt="" />
     </div>
 
     <div ref="stage" class="hf-stage" aria-hidden="true" />
@@ -90,6 +95,23 @@ const stars = scatter(110, 7)
 // big ones and many little ones, each gleaming in its own time.
 const sparkles = [...scatter(6, 91), ...scatter(34, 23).map(s => ({ ...s, k: 0.26 + s.k * 0.26 }))].map((s, i) => ({ ...s, dur: 2.4 + (i % 5) * 0.55 }))
 
+// The moving ones, placed in shares of the sky's own 1000 by 600 box. Low down they are fainter, as the sky fades there.
+const share = (v: number, of: number) => `${(v / of) * 100}%`
+// How much of the box's height the hero shows: all of it, or less on a screen wider than the box.
+const tall = ref(600)
+const measure = () => { if (section.value) tall.value = Math.min(600, (1000 * section.value.clientHeight) / section.value.clientWidth) }
+const near = (y: number) => Math.max(0, Math.min(1, (300 + tall.value / 2 - y) / (0.16 * tall.value)))
+const side = (x: number) => Math.abs(x - 500) > 190 // past the edge of an upright phone, which sees only the sky's middle
+const twinkles = computed(() => stars.filter((s) => s.twinkle).map((s) => ({
+  side: side(s.x),
+  at: { left: share(s.x - s.r, 1000), top: share(s.y - s.r, 600), width: share(2 * s.r, 1000), animationDelay: `${s.delay}s`, '--near': near(s.y) },
+})))
+const glints = computed(() => sparkles.map((s) => ({
+  side: side(s.x),
+  at: { left: share(s.x - 10 * s.k, 1000), top: share(s.y - 10 * s.k, 600), width: share(20 * s.k, 1000), opacity: near(s.y) },
+  beat: { animationDelay: `${s.delay}s`, animationDuration: `${s.dur}s` },
+})))
+
 const section = ref<HTMLElement | null>(null)
 const stage = ref<HTMLElement | null>(null)
 let scene: { destroy(): void } | undefined
@@ -121,6 +143,8 @@ watch(earthCanvas, async el => {
 }, { flush: 'post' })
 
 onMounted(async () => {
+  measure()
+  window.addEventListener('resize', measure)
   // Loaded after the first paint: Rive is most of the page's code, and the headline should not wait for it.
   const { mountToss } = await import('./hero-flight/tossScene')
   if (gone || !stage.value) return
@@ -130,6 +154,7 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => {
   gone = true
+  window.removeEventListener('resize', measure)
   scene?.destroy()
   earth?.destroy()
 })
@@ -144,8 +169,10 @@ onBeforeUnmount(() => {
   color: #fff;
 }
 /* The world fades out at its foot, so the page's own colours take over without a seam. */
-.hf__world {
-  position: absolute; inset: 0;
+.hf__world { position: absolute; inset: 0; }
+.hf__sky {
+  inset: 0;
+  background: linear-gradient(180deg, #04040F 0%, #120B33 46%, #2A1868 100%);
   -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, #000 16%);
   mask-image: linear-gradient(to top, rgba(0,0,0,0) 0%, #000 16%);
 }
@@ -176,13 +203,16 @@ onBeforeUnmount(() => {
 
 /* The galaxy: the void sky of the Flight paywall, stars, a comet now and then, the Earth under her. Its top colour is
    the navbar's while the bar sits on it (Navbar.vue). */
-.hf__world { background: linear-gradient(180deg, #04040F 0%, #120B33 46%, #2A1868 100%); }
-.hf__stars { inset: 0; width: 100%; height: 100%; fill: #fff; }
-.hf__twinkle { animation: hfTwinkle 3.6s ease-in-out infinite; }
-@keyframes hfTwinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
-.hf__glint { transform-box: fill-box; transform-origin: center; animation: hfGlint 3s ease-in-out infinite; }
+.hf__stars { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; }
+/* The svg's `slice`: a 1000 by 600 box, centred, just big enough to cover the hero. */
+.hf__gleams { left: 50%; top: 50%; width: max(100%, 100vh * 10 / 6); width: max(100%, 100svh * 10 / 6); aspect-ratio: 1000 / 600; translate: -50% -50%; }
+.hf__gleams > * { position: absolute; display: block; aspect-ratio: 1; }
+@media (max-aspect-ratio: 3/5) { .hf__gleams > .is-side { display: none; } }
+.hf__twinkle { border-radius: 50%; background: #fff; opacity: 0; animation: hfTwinkle 3.6s ease-in-out infinite; }
+@keyframes hfTwinkle { 0%, 100% { opacity: calc(.25 * var(--near)); } 50% { opacity: var(--near); } }
+.hf__glint { display: block; width: 100%; height: 100%; fill: #fff; animation: hfGlint 3s ease-in-out infinite; }
 @keyframes hfGlint { 0%, 100% { opacity: .2; transform: scale(.45) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(20deg); } }
-.hf__earth { left: -16%; bottom: -62%; width: 60%; aspect-ratio: 1; display: block; }
+.hf__earth { position: absolute; left: -16%; bottom: -62%; width: 60%; aspect-ratio: 1; display: block; }
 .hf__earth--live { opacity: 0; transition: opacity .9s ease; }
 .hf__earth--live.is-on { opacity: 1; }
 .hf__comet { top: 16%; left: 58%; width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), #fff); transform: rotate(-28deg); opacity: 0; animation: hfComet 9s ease-in 2.5s infinite; }
@@ -200,6 +230,7 @@ onBeforeUnmount(() => {
 }
 @media (prefers-reduced-motion: reduce) {
   .hf__twinkle, .hf__glint, .hf__comet { animation: none; }
+  .hf__twinkle { opacity: var(--near); }
 }
 </style>
 
@@ -207,7 +238,7 @@ onBeforeUnmount(() => {
 <style>
 .hf-boo { position: absolute; display: block; }
 .hf-wind { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.hf-wind i { position: absolute; left: 0; top: 0; display: block; border-radius: 99px; background: #fff; }
+.hf-wind i { position: absolute; left: 0; top: 0; display: block; border-radius: 99px; background: #fff; transform-origin: 0 0; }
 .hf-books { position: absolute; inset: 0; pointer-events: none; }
 .hf-book { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
 .hf-face { position: absolute; overflow: hidden; outline: 1px solid transparent; }
@@ -220,6 +251,6 @@ onBeforeUnmount(() => {
 .hf-art { position: absolute; inset: 0; opacity: 0; }
 .hf-art i { position: absolute; inset: 0; display: block; background-repeat: no-repeat; }
 .hf-groove { position: absolute; top: 0; bottom: 0; left: 5%; width: 1.6%; background: rgba(14, 18, 48, .16); opacity: 0; }
-.hf-shine { position: absolute; top: -20%; bottom: -20%; left: -60%; width: 46%; background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); transform: skewX(-14deg); opacity: 0; }
+.hf-shine { position: absolute; top: -20%; bottom: -20%; left: 0; width: 46%; background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.85), rgba(255,255,255,0)); transform: skewX(-14deg); opacity: 0; }
 .hf-cap .hf-inner { position: absolute; background: #fff; }
 </style>
