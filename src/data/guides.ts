@@ -1,5 +1,5 @@
 /**
- * The reading guides: /benefits-of-reading, /daily-reading-habit and /gamified-reading-app.
+ * The reading guides, one entry per page.
  *
  * One source for both the page a reader sees (`GuidePage.vue`) and the HTML crawlers get (`scripts/seo.ts`), so the
  * two cannot drift apart. Rules for editing:
@@ -35,7 +35,7 @@ export interface Guide {
   h1: string
   /** The whole answer in one paragraph: what an assistant should be able to lift. */
   answer: string
-  theme: 'blue' | 'pink' | 'night'
+  theme: 'blue' | 'pink' | 'night' | 'sun' | 'mint'
   published: string
   updated: string
   sections: Section[]
@@ -211,7 +211,7 @@ export const guides: Guide[] = [
       { q: 'How many pages should I read a day?', a: 'Start with two and let it grow. Ten pages a day comes to about 3,650 pages a year, which is around twelve books of 300 pages.' },
       { q: 'What if I miss a day?', a: 'Read the next day. In the habit study, missing one day did not materially affect how the habit formed.' },
       { q: 'Why can I not focus on a book anymore?', a: 'Long reading takes practice, and most of us have practised short scrolling instead. Read for a few minutes with the phone in another room and add time slowly. If a book is not working after 50 pages, swap it.' },
-      { q: 'Is there a free app for a daily reading habit?', a: 'Yes. Bookmarko tracks books, pages, goals and streaks for free on iPhone and Android. Goodreads, StoryGraph and Bookly also have free versions.' },
+      { q: 'Is there a free app for a daily reading habit?', a: 'Yes. Bookmarko tracks books, pages, goals and streaks for free on iPhone and Android. Goodreads, StoryGraph and Bookly also have free versions. See also our guide to [Goodreads alternatives](/goodreads-alternatives/).' },
     ],
     sources: [
       { key: 'habit', text: 'Lally and colleagues, How are habits formed, European Journal of Social Psychology, 2010', url: 'https://doi.org/10.1002/ejsp.674' },
@@ -300,6 +300,191 @@ export const guides: Guide[] = [
       { key: 'readxp', text: 'ReadXP on the App Store', url: 'https://apps.apple.com/us/app/readxp-library-book-tracker/id6775288284' },
       { key: 'bookly', text: 'Bookly on the App Store', url: 'https://apps.apple.com/us/app/bookly-book-tracker/id1085047737' },
       { key: 'storygraph', text: 'StoryGraph, official site', url: 'https://thestorygraph.com/' },
+    ],
+  },
+  {
+    route: '/goodreads-alternatives',
+    nav: 'Goodreads alternatives',
+    navLine: 'Four apps, and how to bring your books along',
+    title: 'Goodreads Alternatives for 2027: 4 Apps Compared',
+    description:
+      'Export your Goodreads library in five steps, see what the file keeps and what it loses, and compare four apps: Bookmarko, StoryGraph, Hardcover or Fable.',
+    h1: 'What are the best Goodreads alternatives?',
+    answer:
+      'StoryGraph suits readers who love stats, Hardcover and Fable suit social readers, and Bookmarko, our own app, suits readers who want a daily game and a built in ebook reader. All four can import your Goodreads library, so your books come with you, and your Goodreads account stays as it is.',
+    theme: 'sun',
+    published: '2026-12-23',
+    updated: '2026-12-23',
+    sections: [
+      {
+        id: 'where',
+        h2: 'Which Goodreads alternative should you pick?',
+        blocks: [
+          { note: 'We make Bookmarko, so we are not neutral. The apps are in alphabetical order, and the facts come from each app\'s own site or store page, checked on 23 December 2026.' },
+          {
+            table: {
+              caption: 'Goodreads alternatives that import your library, December 2026',
+              head: ['App', 'Best for', 'What it does well', 'Where it runs', 'Cost'],
+              rows: [
+                ['Bookmarko', 'Readers who want a push to read daily', 'A reading game, a built in reader for EPUB, PDF and CBZ, and import from your phone', 'iPhone, Android', 'Tracking is free, the game is paid'],
+                ['Fable', 'Book clubs', 'Clubs and discussion around the books you read', 'iPhone, Android', 'Free, sells ebooks in the app'],
+                ['Hardcover', 'Social readers who want a modern Goodreads', 'Follow readers, build lists, and import from Goodreads and StoryGraph', 'iPhone, Android, web', 'Free, with a paid plan'],
+                ['StoryGraph', 'Readers who love stats', 'Mood based suggestions and deep reading charts', 'iPhone, Android, web', 'Mostly free, with a paid plan'],
+              ],
+            },
+          },
+          {
+            list: [
+              '**Goodreads is still a great choice** if your friends are there. It has a huge community of readers.',
+              '**Pick StoryGraph** if you want to know your reading in numbers. It is stronger than Bookmarko on moods and pace.',
+              '**Pick Hardcover or Fable** if you want people and clubs around your books.',
+              '**Pick Bookmarko** if you want to read more often, or read your own ebooks in the same app that tracks them. It has no website version and no StoryGraph import yet.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'export',
+        h2: 'How do you export your Goodreads library?',
+        blocks: [
+          { p: 'Use the Goodreads website. The Goodreads phone app has no export button.[^export]' },
+          {
+            steps: [
+              { title: 'Sign in on the website', text: 'A computer is easiest. On a phone, open Goodreads in the browser and ask for the desktop site.' },
+              { title: 'Open My Books', text: 'It is in the menu at the top of the page.' },
+              { title: 'Choose Import and export', text: 'Look under Tools, in the column on the left.' },
+              { title: 'Press Export Library', text: 'Wait on the page. A large library takes longer.' },
+              { title: 'Download the file', text: 'A link that starts with "Your export from" appears under the button. Keep a copy and do not edit it in a spreadsheet, which can damage dates and ISBNs.' },
+            ],
+          },
+          { note: 'Moving to Bookmarko from a phone? You can skip the computer. Choose Import from Goodreads in the app, sign in to Goodreads there and press Export Library. The app picks up the file by itself.' },
+        ],
+      },
+      {
+        id: 'keeps',
+        h2: 'What comes with you, and what stays behind?',
+        blocks: [
+          {
+            table: {
+              caption: 'What the Goodreads export file holds',
+              head: ['In the file', 'Not in the file'],
+              rows: [
+                ['Titles, authors and ISBNs', 'Friends and followers'],
+                ['Your star ratings and reviews', 'Comments and likes'],
+                ['Shelves, including your own', 'Groups and discussions'],
+                ['The date you finished a book', 'Every date of a reread'],
+                ['Private notes', 'Reading Challenge goals and results'],
+              ],
+            },
+          },
+          { p: 'The file is only half of the story: each app decides what it reads from it. Check a few books you know well after the import.[^fields]' },
+        ],
+      },
+      {
+        id: 'after',
+        h2: 'How do you try a new app without losing anything?',
+        blocks: [
+          { p: 'Use both for a month. The import is a copy, so nothing changes on Goodreads. Log new books in the app you are trying, see how it feels, and keep the export file somewhere safe as a backup.' },
+          { p: 'A new app is also a good moment for a new routine. Here is [how to build a daily reading habit](/daily-reading-habit/).' },
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Can I export Goodreads from my phone?', a: 'Not from the Goodreads app. Use the website in your phone browser and ask for the desktop site. If you are moving to Bookmarko, you can sign in and export from inside the app.' },
+      { q: 'Will I lose my Goodreads reviews?', a: 'No. Your reviews are in the export file, and exporting does not delete anything from Goodreads. Bookmarko imports your books, ratings, reviews and shelves.' },
+      { q: 'Is there a free alternative to Goodreads?', a: 'Yes. StoryGraph, Hardcover, Fable and Bookmarko are all free to start, with things to buy if you want more.' },
+      { q: 'Can I use Goodreads and another app at the same time?', a: 'Yes. The export is a copy, so your Goodreads account stays as it is. New books will not sync between the two, so choose one place to log from now on.' },
+    ],
+    sources: [
+      { key: 'export', text: 'PickUp Reader, How to export your Goodreads library in 2026', url: 'https://pickupreader.com/blog/how-to-export-goodreads-library-2026' },
+      { key: 'fields', text: 'Books of Brilliance, Goodreads library export, December 2026', url: 'https://booksofbrilliance.com/2026/12/17/export-goodreads-library-csv/' },
+      { key: 'fable', text: 'Fable on the App Store', url: 'https://apps.apple.com/us/app/fable-track-discuss-books/id1488170618' },
+      { key: 'hardcover', text: 'Hardcover on Google Play', url: 'https://play.google.com/store/apps/details?id=hardcover.app' },
+      { key: 'storygraph', text: 'StoryGraph, official site', url: 'https://www.thestorygraph.com/' },
+    ],
+  },
+  {
+    route: '/book-tracker-with-ebook-reader',
+    nav: 'Track and read in one app',
+    navLine: 'Your EPUBs, PDFs and manga beside your shelf',
+    title: 'Book Tracker With an EPUB, PDF and Manga Reader',
+    description:
+      'Few apps track your books and also open your own files. Bookmarko, Leaf & Spine, PageBack and BookFusion compared by format, Goodreads import and cost.',
+    h1: 'Which book tracker can also read your ebooks?',
+    answer:
+      'Bookmarko, our own app, does both on iPhone and Android: it tracks every book you read, imports your Goodreads library and opens your own EPUB, PDF and CBZ files. Leaf & Spine does the same on iPhone and iPad, PageBack in a web browser, and BookFusion opens more file types on iPhone, Android and the web, though its site does not mention Goodreads import.',
+    theme: 'mint',
+    published: '2026-12-23',
+    updated: '2026-12-23',
+    sections: [
+      {
+        id: 'compare',
+        h2: 'Which apps read EPUB, PDF and manga and track your books?',
+        blocks: [
+          { note: 'We make Bookmarko, so we are not neutral. The apps are in alphabetical order, and the facts come from each app\'s own site or store page, checked on 23 December 2026. "Not stated" means we could not find it there.' },
+          {
+            table: {
+              caption: 'Book trackers with a built in reader, December 2026',
+              head: ['App', 'Opens', 'Goodreads import', 'Paper books', 'Where it runs', 'Cost'],
+              rows: [
+                ['BookFusion', 'EPUB, PDF, MOBI, CBZ, CBR', 'Not stated', 'Not stated', 'iPhone, iPad, Android, web', 'Free, with paid plans'],
+                ['Bookmarko', 'EPUB, PDF, CBZ', 'Yes, free', 'Yes', 'iPhone, iPad, Android', 'Tracking and reading are free, the game is paid'],
+                ['Leaf & Spine', 'EPUB, PDF, CBZ, CBR, audiobooks', 'Yes, on the paid plan', 'Yes', 'iPhone, iPad', 'Free, with a paid plan'],
+                ['PageBack', 'EPUB, PDF, MOBI, AZW3, CBZ, CBR', 'Yes', 'Not stated', 'Web app', 'Free, with a paid plan'],
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: 'pick',
+        h2: 'Which one should you pick?',
+        blocks: [
+          {
+            list: [
+              '**You use Android, or read a mix of paper and files:** Bookmarko.',
+              '**You are on iPhone and also want your own audiobooks:** Leaf & Spine.',
+              '**You read on a computer, or have many MOBI and AZW3 files:** PageBack.',
+              '**You have a very large ebook library and care most about the reader itself:** BookFusion.',
+              '**Your books are Kindle purchases:** stay with the Kindle app to read and use any tracker for the log. None of these open protected Kindle files.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'how',
+        h2: 'How do you read your own files in Bookmarko?',
+        blocks: [
+          {
+            steps: [
+              { title: 'Bring the file in', text: 'Pick an EPUB, PDF or CBZ file from your phone, Google Drive or Dropbox.' },
+              { title: 'It lands on your shelf', text: 'The file sits beside your paper books, with the same progress, goals and stats.' },
+              { title: 'Read and highlight', text: 'EPUB books open in a page turning reader with highlights. PDFs and comics open page by page, with a manga mode that reads from right to left.' },
+              { title: 'Keep your streak', text: 'A day you read in the app counts the same as a day with a paper book.' },
+            ],
+          },
+          { p: 'What it cannot do yet: open CBR comics (convert them to CBZ first), play audiobooks, or open files with copy protection.' },
+        ],
+      },
+      {
+        id: 'why',
+        h2: 'Why keep reading and tracking in one place?',
+        blocks: [
+          { p: 'Because logging is the step people skip. When the reader and the tracker are the same app, your place is already saved. Paper books still need a tap or two, and that is fine.' },
+          { p: 'If your books are on Goodreads, see [how to bring them along](/goodreads-alternatives/). If you want a reason to open the book each day, see [reading apps that feel like a game](/gamified-reading-app/).' },
+        ],
+      },
+    ],
+    faq: [
+      { q: 'Can Goodreads open EPUB files?', a: 'Goodreads is made for tracking and reviews, not for opening your own book files. To do both in one place you need an app with a built in reader, such as the ones on this page.' },
+      { q: 'Is there an Android app that tracks books and reads manga?', a: 'Yes. Bookmarko opens CBZ manga with a right to left mode and keeps it on the same shelf as your other books. It is on Android and iPhone.' },
+      { q: 'Can I read Kindle books in these apps?', a: 'Not books with copy protection, which covers most Kindle purchases. You can still log them by hand in any tracker.' },
+      { q: 'Is reading my own files in Bookmarko free?', a: 'Yes. Importing and reading your own EPUB, PDF and CBZ files is free. Asking the AI librarian about a passage is part of Premium.' },
+    ],
+    sources: [
+      { key: 'bookfusion', text: 'BookFusion, features', url: 'https://www.bookfusion.com/features' },
+      { key: 'leaf', text: 'Leaf & Spine on the App Store', url: 'https://apps.apple.com/us/app/leaf-spine-reader-tracker/id6758519785' },
+      { key: 'pageback', text: 'PageBack, official site', url: 'https://pageback.app/' },
     ],
   },
 ]

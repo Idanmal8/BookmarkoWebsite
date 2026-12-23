@@ -139,7 +139,7 @@
                 <b>{{ q.title }}</b>
                 <span class="rp-bar"><i :style="{ '--to': q.done ? '100%' : '0%' }" /></span>
               </span>
-              <span v-if="q.done" class="rp-check is-on" aria-label="Done">
+              <span v-if="q.done" class="rp-check is-on" role="img" aria-label="Done">
                 <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.5l2.6 2.6L11 4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
               </span>
               <span v-else class="rp-quests__count">0/1</span>

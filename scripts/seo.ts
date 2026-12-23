@@ -23,7 +23,7 @@
  * links back with `rel=canonical`, which is the pairing Google's AMP docs ask
  * for. Only the canonical URL is listed in the sitemap.
  */
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import type { Plugin } from 'vite'
 import { renderMarkdown } from '../src/utils/markdown'
@@ -46,6 +46,8 @@ interface Page {
   jsonLd: unknown[]
   /** Server-rendered markup placed inside #app for crawlers. */
   body?: string
+  /** Paint the body before Vue mounts. Only for markup that looks the same as the mounted page. */
+  showBody?: boolean
   /** Keep the page out of the index (and out of the sitemap). */
   noindex?: boolean
   /** Last modification date for the sitemap, ISO-8601. */
@@ -177,8 +179,10 @@ function guidePage(guide: Guide): Page {
         { name: guide.nav, route },
       ]),
     ],
+    showBody: true,
     body:
-      `<article>${guideHead(guide)}${guideBody(guide)}</article><nav>` +
+      `<article class="guide"><header class="guide-hero guide-hero--${guide.theme}"><div class="guide-hero__inner">${guideHead(guide)}</div></header>` +
+      `<div class="guide-body">${guideBody(guide)}</div></article><nav hidden>` +
       guides.filter((g) => g !== guide).map((g) => `<a href="${g.route}/">${esc(g.nav)}</a> `).join('') +
       '</nav>',
   }
@@ -225,6 +229,8 @@ function staticPages(posts: ApiPost[]): Page[] {
           { name: 'Changelog', route: '/changelog' },
         ]),
       ],
+      // The page is an internal log and sets noindex itself once mounted; say the same in the served HTML.
+      noindex: true,
       body: '<h1>Bookmarko Changelog</h1><p>Every Bookmarko release, in plain language.</p>',
     },
     {
@@ -372,7 +378,7 @@ function staticPages(posts: ApiPost[]): Page[] {
  * mounted app reads as cloaking.
  */
 const HOME_BODY = [
-  '<h1>Welcome home, reader.</h1>',
+  '<h1>Welcome home, reader.</h1><p>The book tracker that turns reading into a game.</p>',
   '<h2>Just one more page.</h2>',
   '<p>Every day you read drops a coin on your path. Friends along the road hand out little quests, and a finished book pays out in gems.</p>',
   '<h2>Your reading years come with you.</h2>',
@@ -392,8 +398,8 @@ const HOME_BODY = [
  * Vue mounts and replaces #app — a flash of raw HTML. The markup is still in
  * the served HTML, which is all a crawler that doesn't run JavaScript reads.
  */
-function wrap(body: string | undefined): string {
-  return body ? `<div id="prerender">${body}</div>` : ''
+function wrap(body: string | undefined, show = false): string {
+  return body ? (show ? body : `<div id="prerender">${body}</div>`) : ''
 }
 
 /** `<` is escaped so a post body can never close the script tag early. */
@@ -446,7 +452,6 @@ function sitemap(posts: ApiPost[]): string {
     ...guides.map((g) => ({ loc: urlFor(g.route), lastmod: g.updated, priority: '0.9' })),
     { loc: urlFor('/blog'), priority: '0.8' },
     { loc: urlFor('/roadmap'), priority: '0.6' },
-    { loc: urlFor('/changelog'), priority: '0.5' },
     { loc: urlFor('/newsletter'), priority: '0.5' },
     { loc: urlFor('/idan'), priority: '0.5' },
     { loc: urlFor('/idan/picks'), priority: '0.5' },
@@ -492,7 +497,7 @@ export function seoPlugin(): Plugin {
       for (const page of pages) {
         const html = shell
           .replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, `<!--seo-->\n${headFor(page)}\n    <!--/seo-->`)
-          .replace('<div id="app"></div>', `<div id="app">${wrap(page.body)}</div>${postDataScript(page.postData)}`)
+          .replace('<div id="app"></div>', `<div id="app">${wrap(page.body, page.showBody)}</div>${postDataScript(page.postData)}`)
 
         const dir = path.join(outDir, page.route)
         await mkdir(dir, { recursive: true })
@@ -502,7 +507,16 @@ export function seoPlugin(): Plugin {
       // The homepage keeps the head block written by hand in index.html; only
       // its empty #app needs filling.
       const homePath = path.join(outDir, 'index.html')
-      await writeFile(homePath, shell.replace('<div id="app"></div>', `<div id="app">${wrap(HOME_BODY)}</div>`))
+      // Its sections are a lazy chunk; without the preload they would wait for the main bundle to run first.
+      const homeChunk = (await readdir(path.join(outDir, 'assets'))).filter((f) => /^HomePage-.*\.(js|css)$/.test(f))
+      if (!homeChunk.length) throw new Error('[seo] no HomePage chunk to preload')
+      const preload = homeChunk
+        .map((f) => `<link rel="${f.endsWith('.js') ? 'modulepreload' : 'stylesheet'}" crossorigin href="/assets/${f}">`)
+        .join('')
+      await writeFile(
+        homePath,
+        shell.replace('</head>', `${preload}</head>`).replace('<div id="app"></div>', `<div id="app">${wrap(HOME_BODY)}</div>`),
+      )
 
       // AMP variants. These are standalone documents — they don't reuse the Vue
       // shell, because AMP allows no author JavaScript. They stay out of the

@@ -19,34 +19,15 @@
       <BlogPost v-else-if="route === 'blog-post'" :slug="blogSlug" />
       <Blog v-else-if="route === 'blog'" />
       <GuidePage v-else-if="route === 'guide' && guide" :guide="guide" />
-      <template v-else>
-        <HeroFlight data-nav="dark" />
-        <AppShowcase />
-        <ReadingPath />
-        <QuestsBadges />
-        <GoodreadsImport />
-        <GinieSection />
-        <Reviews />
-        <Quote />
-        <Finale data-nav="dark" />
-      </template>
+      <HomePage v-else />
     </main>
     <Footer data-nav="dark" v-if="route !== 'email-confirmed' && route !== 'new-design' && route !== 'links' && route !== 'picks'" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, h } from 'vue'
 import Navbar from './components/Navbar.vue'
-import HeroFlight from './components/HeroFlight.vue'
-import AppShowcase from './components/AppShowcase.vue'
-import QuestsBadges from './components/QuestsBadges.vue'
-import ReadingPath from './components/ReadingPath.vue'
-import Reviews from './components/Reviews.vue'
-import GoodreadsImport from './components/GoodreadsImport.vue'
-import GinieSection from './components/GinieSection.vue'
-import Quote from './components/Quote.vue'
-import Finale from './components/Finale.vue'
 import Footer from './components/Footer.vue'
 import EmailConfirmed from './components/EmailConfirmed.vue'
 import Unsubscribe from './components/Unsubscribe.vue'
@@ -54,9 +35,17 @@ import DeleteAccountRequest from './components/DeleteAccountRequest.vue'
 import DeleteAccountConfirm from './components/DeleteAccountConfirm.vue'
 import Changelog from './components/Changelog.vue'
 import Roadmap from './components/Roadmap.vue'
+// Lazy: the opening scene's Rive and GSAP would otherwise load on every page. `scripts/seo.ts` preloads this chunk on the
+// home page. The night coloured blank holds the first screen, so the footer does not flash at the top, and
+// its mark keeps the bar dark from the start.
+const HomePage = defineAsyncComponent({
+  loader: () => import('./components/HomePage.vue'),
+  loadingComponent: () => h('div', { 'data-nav': 'dark', style: 'min-height: 100vh; background: #04040F' }),
+  delay: 0,
+})
 // Lazy: its GSAP plugins (SplitText, Draggable, Inertia) stay out of the main bundle.
 const Newsletter = defineAsyncComponent(() => import('./components/Newsletter.vue'))
-import NewDesign from './components/NewDesign.vue'
+const NewDesign = defineAsyncComponent(() => import('./components/NewDesign.vue'))
 import LinkPage from './components/LinkPage.vue'
 import PicksPage from './components/PicksPage.vue'
 import Blog from './components/Blog.vue'

@@ -1,6 +1,6 @@
 <template>
   <article class="guide">
-    <header class="guide-hero" :class="`guide-hero--${guide.theme}`" :data-nav="guide.theme === 'pink' ? 'light' : 'dark'">
+    <header class="guide-hero" :class="`guide-hero--${guide.theme}`" :data-nav="['blue', 'night'].includes(guide.theme) ? 'dark' : 'light'">
       <!-- eslint-disable-next-line vue/no-v-html : our own copy, escaped in guideHtml.ts -->
       <div class="guide-hero__inner" v-html="head" />
       <!-- A week on the reading path, in the app's own art. -->
@@ -71,6 +71,8 @@ onMounted(async () => {
 .guide-hero { border-radius: 0 0 40px 40px; padding: 156px 36px 84px; }
 .guide-hero--blue { background: #3d59e6; color: #fff; }
 .guide-hero--night { background: #0E1230; color: #fff; }
+.guide-hero--sun { background: #FFCF5C; color: var(--ink); }
+.guide-hero--mint { background: #A9E5CB; color: var(--ink); }
 .guide-hero--pink { background: var(--pink-soft); color: var(--ink); }
 .guide-hero__inner { max-width: 1080px; margin: 0 auto; }
 .guide-hero h1 {
@@ -79,7 +81,7 @@ onMounted(async () => {
   max-width: 13ch; margin-bottom: 32px; text-wrap: balance;
 }
 .guide-answer { font-size: clamp(18px, 1.7vw, 22px); line-height: 1.55; font-weight: 500; max-width: 62ch; }
-.guide-byline { margin-top: 28px; font-size: 14px; font-weight: 500; opacity: .85; }
+.guide-byline { margin-top: 28px; font-size: 14px; font-weight: 500; }
 .guide-byline a { color: inherit; }
 .guide-week { max-width: 1080px; margin: 44px auto 0; display: flex; gap: clamp(8px, 2vw, 22px); }
 .guide-week img { width: clamp(36px, 7vw, 76px); height: auto; }
