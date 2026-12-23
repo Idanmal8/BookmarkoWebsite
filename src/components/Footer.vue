@@ -13,6 +13,9 @@
         <a href="/terms.html">Terms</a>
       </nav>
     </div>
+    <nav class="footer__guides" aria-label="Reading guides">
+      <a v-for="g in guides" :key="g.route" :href="`${g.route}/`">{{ g.nav }}</a>
+    </nav>
     <!--
       Our Bookshop.org storefront. Deliberately persistent site-wide: the
       affiliate cookie only lasts 48 hours, so per-book links pay only on
@@ -46,6 +49,8 @@
 </template>
 
 <script setup lang="ts">
+import { guides } from '@/data/guides'
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000').replace(/\/$/, '')
 
 /**
@@ -126,6 +131,19 @@ function trackShopClick(surface: string) {
   }
   .footer__base { flex-direction: column; gap: 6px; }
 }
+
+.footer__guides {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 22px 0 0;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+}
+.footer__guides a { color: rgba(247,249,252,.82); text-decoration: none; font-size: 14px; font-weight: 600; }
+.footer__guides a:hover { color: var(--paper); }
 
 .footer__shop {
   max-width: 1180px;

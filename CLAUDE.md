@@ -27,14 +27,15 @@ No vue-router. `App.vue` resolves a `Route` at mount time from `window.location`
 | `/newsletter` | `newsletter` | `Newsletter.vue` — Idan's personal newsletter, not Bookmarko's (`../tasks/IDAN_NEWSLETTER.md`) |
 | `/idan` (case-insensitive) | `links` | `LinkPage.vue` — Idan's link-in-bio page (Linktree replacement). Content is in `src/data/links.ts`; no Navbar/Footer |
 | `/idan/picks` (case-insensitive) | `picks` | `PicksPage.vue` — Idan's Amazon affiliate picks (tag `bookmarkostor-20`). Content in `src/data/picks.ts`, covers self-hosted in `public/links/covers/` (Open Library — never Amazon images or hardcoded prices, per the Associates agreement). Shares `LinkBackdrop.vue` with `/idan` |
+| `/benefits-of-reading`, `/daily-reading-habit`, `/gamified-reading-app` | `guide` | `GuidePage.vue`: the reading guides. All copy, sources and dates are in `src/data/guides.ts`; `src/utils/guideHtml.ts` renders it for both the page and `scripts/seo.ts`. A new guide is one entry there (plus a line in `public/llms.txt`): route, menu, footer, sitemap and JSON-LD follow. The build fails on a dash in the copy or an unknown source |
 | `/newdesign` (case-insensitive) | `new-design` | `NewDesign.vue` |
 | anything else | `home` | Full landing page sequence |
 
 The `home` route renders the landing page as a sequence of sections: `HeroFlight → AppShowcase → ReadingPath → QuestsBadges → GoodreadsImport → GinieSection → Reviews → Quote → Finale`. `ReadingPath` is the reading game's section (the app's own vector art in `src/assets/reading-path/`), `GoodreadsImport` also covers ebooks from Google Drive and Dropbox, and `Reviews` shows real Google Play reviews in English under made-up names (the owner's rule: never a reader's real name on the site). This page went live 2026-11-24; the old landing page, its `NEW_HOME_LIVE` switch and `?preview=1` are gone. `scripts/seo.ts` writes the matching crawlable headings at build time, so keep `HOME_BODY` in step with the sections. `Navbar` and `Footer` are shown on all routes except `email-confirmed` and `new-design`.
 
 **Components (`src/components/`):**
-- `Navbar.vue` — two variants: `home` (transparent/scroll) and `plain`
-- Landing sections: `HeroFlight` (the opening scene: Boo flies in and pitches a book that becomes real ones, in a galaxy over a turning night Earth; the navbar takes the galaxy's top colour while it sits on it), `AppShowcase` (`#shelf`), `ReadingPath`, `QuestsBadges`, `GoodreadsImport`, `GinieSection`, `Reviews`, `Quote`, `Finale`, `Footer`
+- `Navbar.vue` — a glass card floating 12px from the top (after docker.com). It goes dark over any section marked `data-nav="dark"` and light elsewhere, so mark new dark sections. Variants: `home`, `plain`, and `newsletter` (its own cream strip)
+- Landing sections: `HeroFlight` (the opening scene: Boo flies in and pitches a book that becomes real ones, in a galaxy over a turning night Earth), `AppShowcase` (`#shelf`), `ReadingPath`, `QuestsBadges`, `GoodreadsImport`, `GinieSection`, `Reviews`, `Quote`, `Finale`, `Footer`
 - `Bookshelf.vue`, `Changelog.vue` — secondary content components
 - `EmailConfirmed.vue` — landing target for backend email confirmation links
 - `DeleteAccountRequest.vue` / `DeleteAccountConfirm.vue` — store-compliance account deletion flow

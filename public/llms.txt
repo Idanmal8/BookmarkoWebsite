@@ -25,6 +25,12 @@ Updated: December 2026
 
 - Reading timer, StoryGraph import, audiobook minutes, languages other than English
 
+## Guides
+
+- [Health benefits of reading books](https://bookmark-o.com/benefits-of-reading/): what the studies found, with sources and how strong each one is
+- [How to build a daily reading habit](https://bookmark-o.com/daily-reading-habit/): six steps and what habit research says
+- [Reading apps like Duolingo, compared](https://bookmark-o.com/gamified-reading-app/): Bookmarko, epup, FirstPage, ReadXP, Bookly and StoryGraph
+
 ## Links
 
 - [Bookmarko on the App Store](https://apps.apple.com/us/app/bookmarko/id6762641879): iPhone and iPad
