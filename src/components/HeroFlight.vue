@@ -37,7 +37,7 @@
           <img :src="googleStoreBadge" alt="Get it on Google Play" />
         </a>
       </div>
-      <p class="hf__stat"><b>{{ formattedCount }}</b> readers already joined</p>
+      <p ref="lastLine" class="hf__stat"><b>{{ formattedCount }}</b> readers already joined</p>
     </div>
 
   </section>
@@ -114,6 +114,7 @@ const glints = computed(() => sparkles.map((s) => ({
 
 const section = ref<HTMLElement | null>(null)
 const stage = ref<HTMLElement | null>(null)
+const lastLine = ref<HTMLElement | null>(null)      // where the words end: the scene keeps below it
 let scene: { destroy(): void } | undefined
 let gone = false
 
@@ -150,7 +151,7 @@ onMounted(async () => {
   if (gone || !stage.value) return
   const at = import.meta.env.DEV ? params.get('at') : null      // a moment to look at, while developing
   const lag = import.meta.env.DEV ? Number(params.get('lag')) || 0 : 0      // ms the heavy parts are held back, to see a slow line
-  scene = mountToss(stage.value, { riv: pitchRiv, boo: booStill, covers: COVERS, lag, still: at ? Number(at) : calm ? 3 : undefined })
+  scene = mountToss(stage.value, { riv: pitchRiv, boo: booStill, covers: COVERS, words: lastLine.value, lag, still: at ? Number(at) : calm ? 3 : undefined })
 })
 onBeforeUnmount(() => {
   gone = true
@@ -169,7 +170,7 @@ onBeforeUnmount(() => {
   color: #fff;
 }
 /* The world fades out at its foot, so the page's own colours take over without a seam. */
-.hf__world { position: absolute; inset: 0; }
+.hf__world { position: absolute; inset: 0; container-type: size; }
 .hf__sky {
   inset: 0;
   background: linear-gradient(180deg, #04040F 0%, #120B33 46%, #2A1868 100%);
@@ -182,7 +183,8 @@ onBeforeUnmount(() => {
 .hf__copy {
   position: relative; z-index: 2;
   max-width: 760px;
-  padding: clamp(100px, 15vh, 150px) 24px 0 clamp(24px, 6vw, 96px);
+  /* The foot is the least room Boo needs under the words. On a short screen it makes the hero taller than the screen. */
+  padding: clamp(100px, 15vh, 150px) 24px 230px clamp(24px, 6vw, 96px);
 }
 .hf__title {
   font-family: 'EB Garamond', serif;
@@ -205,7 +207,7 @@ onBeforeUnmount(() => {
    the navbar's while the bar sits on it (Navbar.vue). */
 .hf__stars { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; }
 /* The svg's `slice`: a 1000 by 600 box, centred, just big enough to cover the hero. */
-.hf__gleams { left: 50%; top: 50%; width: max(100%, 100vh * 10 / 6); width: max(100%, 100svh * 10 / 6); aspect-ratio: 1000 / 600; translate: -50% -50%; }
+.hf__gleams { left: 50%; top: 50%; width: max(100%, 100vh * 10 / 6); width: max(100%, 100svh * 10 / 6); width: max(100cqw, 100cqh * 10 / 6); aspect-ratio: 1000 / 600; translate: -50% -50%; }
 .hf__gleams > * { position: absolute; display: block; aspect-ratio: 1; }
 @media (max-aspect-ratio: 3/5) { .hf__gleams > .is-side { display: none; } }
 .hf__twinkle { border-radius: 50%; background: #fff; opacity: 0; animation: hfTwinkle 3.6s ease-in-out infinite; }
@@ -220,7 +222,7 @@ onBeforeUnmount(() => {
 .hf__moon { top: 12%; right: 3.5%; width: clamp(34px, 3.6vw, 56px); aspect-ratio: 1; border-radius: 50%; background: #F9E08A; box-shadow: inset -8px -6px 0 rgba(200, 150, 40, .35); opacity: .9; }
 
 @media (max-width: 760px) {
-  .hf__copy { max-width: none; text-align: center; padding: 104px 22px 0; }
+  .hf__copy { max-width: none; text-align: center; padding: 104px 22px 290px; }
   .hf__title { font-size: clamp(42px, 12.5vw, 64px); }
   .hf__sub { margin-bottom: 22px; }
   .hf__stores { justify-content: center; }

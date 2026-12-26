@@ -261,6 +261,8 @@ function onLeave() {
   .sc-mascot--keycap { right: 4%; bottom: auto; top: 14%; }
 }
 @media (max-width: 700px) {
+  /* The phones are about as wide as the stage is tall, so a narrow screen needs a shorter stage to show both whole. */
+  .showcase__stage { height: min(420px, 100vw); }
   .sc-mascot--clover { width: 64px; left: 0; }
   .sc-mascot--keycap { width: 58px; right: 0; }
 }

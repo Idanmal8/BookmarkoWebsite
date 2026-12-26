@@ -471,8 +471,8 @@ onBeforeUnmount(() => {
 
 .rp-demo {
   position: relative;
-  /* One height for all three, so the words under them line up. */
-  height: 352px;
+  /* It may grow: on a narrow card the quests need more. */
+  min-height: 352px;
   padding: 18px;
   border-radius: 20px;
   background: var(--paper);
@@ -596,6 +596,12 @@ onBeforeUnmount(() => {
 .rp-hint { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font-size: 13.5px; font-weight: 700; color: var(--ink-mute); transition: opacity .2s; }
 .rp-hint.is-hidden { opacity: 0; }
 
+/* Side by side, the cards share their rows, so the words under the demos line up even when one demo is taller. */
+@media (min-width: 981px) {
+  @supports (grid-template-rows: subgrid) {
+    .rp-card { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+  }
+}
 @media (max-width: 980px) {
   .rp-cards { grid-template-columns: 1fr; max-width: 460px; }
 }

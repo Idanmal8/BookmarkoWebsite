@@ -260,11 +260,14 @@ export function mountToss(stage, opts) {
   })();
   const coversReady = slow.then(() => loadCovers(opts.covers)).then(c => { covers = c; });
 
-  let vw, vh, boo, step, edge;                       // edge: how wide the white line round her is, in her canvas's own pixels
+  let vw, vh, room, boo, step, edge;                       // edge: how wide the white line round her is, in her canvas's own pixels
   const narrow = () => vw < 760;                     // a phone: the words sit above, she and the book share what is left
   function layout() {
     vw = stage.clientWidth; vh = stage.clientHeight;
-    const cw = narrow() ? Math.max(190, Math.min(320, vw * 0.6, vh * 0.4)) : Math.max(260, Math.min(560, vw * 0.34, vh * 0.6)), ch = cw * AB.h / AB.w, dpr = Math.min(2, devicePixelRatio || 1);      // she is a big part of the picture (the owner: "make boo bigger")
+    // What is left under the words (`opts.words`, their last line). They keep their size while the screen gets shorter,
+    // so she and the book are placed by where they end and not only by shares of the height, or they meet.
+    room = opts.words ? stage.getBoundingClientRect().bottom - opts.words.getBoundingClientRect().bottom : vh;
+    const cw = narrow() ? Math.max(190, Math.min(320, vw * 0.6, vh * 0.4)) : Math.max(200, Math.min(560, vw * 0.34, vh * 0.6, room * 1.2)), ch = cw * AB.h / AB.w, dpr = Math.min(2, devicePixelRatio || 1);      // she is a big part of the picture (the owner: "make boo bigger")
     boo = {x: vw * 0.015, y: vh - ch - vh * 0.01, w: cw, s: cw / AB.w};
     boo.h = ch;
     // A white silhouette round her (the owner: "add a white silhouette to Boo while flying from the start state"), as on
@@ -293,10 +296,11 @@ export function mountToss(stage, opts) {
   }
   layout();
   const ro = new ResizeObserver(() => { layout(); if (step) step(0); }); ro.observe(stage);
+  if (opts.words) ro.observe(opts.words.parentElement);      // the words wrap anew when their font arrives
   const streaks = WIND.map(() => wind.appendChild(document.createElement("i")));
   const smallScale = () => 150 * K * boo.s / H;      // the book in her hand: about half her width
-  const bigScale = () => (narrow() ? Math.min(vh * 0.27, vw * 0.4 * 1.45) : Math.min(vh * 0.6, vw * 0.3 * 1.5)) / H;
-  const target = () => narrow() ? {x: vw * 0.66, y: vh * 0.6} : {x: vw * 0.745, y: vh * 0.5};
+  const bigScale = () => (narrow() ? Math.min(vh * 0.27, vw * 0.4 * 1.45, room * 0.62) : Math.min(vh * 0.6, vw * 0.3 * 1.5)) / H;
+  const target = () => narrow() ? {x: vw * 0.66, y: Math.max(vh * 0.6, vh - room + 14 + bigScale() * H / 2)} : {x: vw * 0.745, y: vh * 0.5};
   const between = (p, q, k) => ({x: lerp(p.x, q.x, k), y: lerp(p.y, q.y, k)});
   let owed = 0, skip = false;                        // time her animation has not been given yet; whether this frame is hers
   let clock = 0, T = 0, pitching = false;            // clock: since she started in; T: since the pitch began
