@@ -263,8 +263,10 @@ function onLeave() {
 @media (max-width: 700px) {
   /* The phones are about as wide as the stage is tall, so a narrow screen needs a shorter stage to show both whole. */
   .showcase__stage { height: min(420px, 100vw); }
-  .sc-mascot--clover { width: 64px; left: 0; }
-  .sc-mascot--keycap { width: 58px; right: 0; }
+  /* No room beside them either: the mascots only peeked out from behind, so here it is the phones alone. */
+  .sc-mascot { display: none; }
+  /* The pair fills its box from the left and stops short of the right edge: this puts the pair itself in the middle. */
+  .showcase__phones { transform: translateX(-46.75%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
