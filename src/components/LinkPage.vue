@@ -1,7 +1,7 @@
 <template>
   <!-- Idan's link-in-bio page (`/idan`). Content lives in `src/data/links.ts`. -->
   <div class="lp">
-    <LinkBackdrop />
+    <LinkBackdrop :column="480" />
 
     <div class="col">
       <button class="share" type="button" :aria-label="shareLabel" @click="share">
@@ -541,6 +541,12 @@ async function share() {
 @keyframes drop {
   from { opacity: 0; translate: 0 -24px; }
   to { opacity: 1; translate: 0 0; }
+}
+
+/* Phones: the bio is as wide as the stack, so Boo and Cupcake get a row of their own under it. */
+@media (max-width: 560px) {
+  .stack { margin-top: 76px; }
+  .boo { width: 76px; top: -69px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

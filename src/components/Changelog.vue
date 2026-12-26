@@ -108,7 +108,7 @@ onBeforeUnmount(() => {
 
 .entry {
   display: grid;
-  grid-template-columns: 24px 1fr;
+  grid-template-columns: 24px minmax(0, 1fr);
   gap: 1rem;
   padding-bottom: 2rem;
   position: relative;
@@ -150,6 +150,7 @@ onBeforeUnmount(() => {
   border-radius: 14px;
   padding: 1.4rem 1.5rem;
   box-shadow: var(--shadow-soft);
+  overflow-wrap: anywhere; /* long paths like /library/import/goodreads */
 }
 
 .card-head {
@@ -228,6 +229,7 @@ onBeforeUnmount(() => {
 
 .text {
   flex: 1;
+  min-width: 0;
 }
 
 .empty {

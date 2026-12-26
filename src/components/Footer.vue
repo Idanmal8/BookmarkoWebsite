@@ -102,9 +102,10 @@ function trackShopClick(surface: string) {
   letter-spacing: -.01em;
 }
 .footer__legal {
-  display: flex; align-items: center; gap: 28px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px;
 }
 .footer__legal a {
+  white-space: nowrap;
   color: rgba(247,249,252,.6);
   text-decoration: none;
   font-size: 14px;

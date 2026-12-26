@@ -286,10 +286,11 @@ function reveals() {
     scrollTrigger: { trigger: '.cta', start: 'top 85%' },
   })
   // The blobs drift and spin as the block scrolls through.
+  const far = window.matchMedia('(max-width: 900px)').matches ? 0.4 : 1 // a shorter way where they are smaller
   const blobs: [string, gsap.TweenVars][] = [
-    ['.b1', { x: 60, y: 40, rotate: 90 }],
-    ['.b2', { x: -50, y: -40, rotate: -60 }],
-    ['.b3', { x: -30, y: 60, rotate: 120 }],
+    ['.b1', { x: 60 * far, y: 40 * far, rotate: 90 }],
+    ['.b2', { x: -50 * far, y: -40 * far, rotate: -60 }],
+    ['.b3', { x: -30 * far, y: 60 * far, rotate: 120 }],
   ]
   blobs.forEach(([target, vars]) =>
     gsap.to(target, { ...vars, ease: 'none', scrollTrigger: { trigger: '.cta', start: 'top bottom', end: 'bottom top', scrub: true } }),
@@ -708,12 +709,17 @@ function reveals() {
   .cards { grid-template-columns: 1fr; }
   .letter { grid-template-columns: 1fr; padding: 2rem; gap: 2rem; }
   .toon-img { width: 160px; height: 200px; }
+  /* The title reaches the corners here, so the blobs are smaller and the block has room for them above and below it. */
+  .cta { padding-block: 6rem 5.5rem; }
+  .b1 { width: 120px; height: 120px; top: -70px; left: -60px; }
+  .b2 { width: 110px; height: 110px; bottom: -80px; right: -30px; }
+  .b3 { width: 34px; height: 34px; border-radius: 10px; top: 12px; }
 }
 @media (max-width: 600px) {
   .s1 { left: -10%; }
   .s2 { right: -10%; }
   .sticker { font-size: 0.8rem; padding: 0.4rem 0.75rem; }
-  .cta { padding: 3.5rem 1.25rem; border-radius: 28px; }
+  .cta { padding-inline: 1.25rem; border-radius: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wave, .dot, .hint-arrow { animation: none; }

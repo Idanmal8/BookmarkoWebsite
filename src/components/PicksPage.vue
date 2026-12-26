@@ -1,7 +1,7 @@
 <template>
   <!-- Idan's Amazon picks (`/idan/picks`). Content lives in `src/data/picks.ts`. -->
   <div class="pk">
-    <LinkBackdrop />
+    <LinkBackdrop :column="720" />
 
     <div class="col">
       <nav class="top">
@@ -408,10 +408,29 @@ function track(pick: Pick, shelf: string) {
   color: var(--accent-deep);
 }
 
-/* Wide screens: no need to scroll, let the shelf breathe. */
+/*
+ * Wide screens: no scrolling, a long shelf goes on to a second row. Every row needs its own plank, so here each cover
+ * draws one far past both its sides and the rack trims it to the shelf's width.
+ */
 @media (min-width: 760px) {
-  .rack { margin: 14px 0 0; padding: 14px 8px 6px; overflow: visible; }
-  .pick { flex-basis: 150px; }
+  .rack {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 26px 18px;
+    margin: 14px 0 0;
+    padding: 14px 8px 6px;
+    overflow: hidden;
+    background: none;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: -720px;
+    right: -720px;
+    height: 12px;
+    background: linear-gradient(180deg, #C9A57A, #A47C52);
+  }
 }
 
 .made {
