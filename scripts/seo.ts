@@ -314,7 +314,7 @@ function staticPages(posts: ApiPost[]): Page[] {
           },
         },
       ],
-      body: '<h1>Idan Malka</h1><p>Mobile engineer, book lover, building Bookmarko in public.</p><ul><li><a href="/get">Get Bookmarko</a></li><li><a href="https://buymeacoffee.com/idanmalka/e/599286">Build your own mobile app guide</a></li><li><a href="/newsletter">Newsletter</a></li></ul>',
+      body: '<h1>Idan Malka</h1><p>Mobile engineer, book lover, building Bookmarko in public.</p><ul><li><a href="/get">Get Bookmarko</a></li><li><a href="https://buymeacoffee.com/idanmalka/e/599286">Build your own mobile app guide</a></li><li><a href="https://sudokuknights.com/">Sudoku Knights, a free Sudoku game</a></li><li><a href="/newsletter">Newsletter</a></li></ul>',
     },
     {
       route: '/idan/picks',

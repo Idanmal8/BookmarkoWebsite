@@ -72,6 +72,15 @@ export const links: LinkItem[] = [
     tag: 'new',
   },
   {
+    id: 'sudoku-knights',
+    title: 'Sudoku Knights',
+    subtitle: 'Sudoku with a knight at your side. Play free',
+    url: 'https://sudokuknights.com/',
+    icon: '🧩',
+    spine: '#3949AB', // the game's own knight blue
+    tag: 'my game',
+  },
+  {
     id: 'newsletter',
     title: 'My newsletter',
     subtitle: 'Building an audience from zero, in the open',
