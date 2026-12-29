@@ -253,7 +253,7 @@
       <li><strong>Social sign-in:</strong> if you sign in with Google or Apple, we receive a unique identifier and your email from those providers. We do not receive your password.</li>
       <li><strong>Profile content:</strong> reading preferences (favorite genres, reading goals), bio, and a profile photo you optionally upload. You may choose an existing image from your device's photo library or take a new one with the camera; the app requests permission before accessing either, and we only receive the single image you select.</li>
       <li><strong>Library data:</strong> books you add, reading status (Want to Read, Reading, Finished, Did Not Finish), reading progress, and favorite passages.</li>
-      <li><strong>Imported book files:</strong> ebook files (EPUB, PDF and CBZ comics) you choose to import into the personal reader, either from your device or from your own Google Drive or Dropbox. These files are stored <strong>only on your device</strong> and are never uploaded to or accessible by Bookmarko (see Section 15).</li>
+      <li><strong>Imported book files:</strong> ebook files (EPUB, PDF and CBZ comics) you choose to import into the personal reader, either from your device or from your own Google Drive or Dropbox. These files are stored <strong>only on your device</strong> and are never uploaded to Bookmarko. A screen recording can show a page while you have it open (see Section 15).</li>
       <li><strong>Collections:</strong> custom book lists, names, descriptions, icons, and colors you create.</li>
       <li><strong>Community content:</strong> posts (quotes, captions), comments, likes, and book reviews/ratings you author.</li>
       <li><strong>AI conversations:</strong> messages you send to our AI assistant, Ginnie, powered by Google Gemini.</li>
@@ -265,8 +265,10 @@
     <ul>
       <li><strong>Usage data:</strong> pages and features accessed, reading streak activity, timestamps, and session duration.</li>
       <li><strong>Device information:</strong> device type, operating system version, app version, and language/locale settings.</li>
-      <li><strong>Analytics events:</strong> collected via Firebase Analytics to understand how the app is used in aggregate.</li>
-      <li><strong>Crash reports:</strong> anonymized error logs to diagnose and fix bugs.</li>
+      <li><strong>Analytics events:</strong> what you tap, which screens you open and what you search for, collected through PostHog and linked to your account ID, to understand how the app is used.</li>
+      <li><strong>Screen recordings:</strong> PostHog also records how the app looks while you use it, so we can see where people get stuck. A recording can show the text on your screen, such as book titles, posts, messages to Ginnie and the page of a book you are reading. Passwords, the email and code fields on the sign in screens, images and the Find books near you screen are hidden. Recordings are deleted after 30 days.</li>
+      <li><strong>Approximate region:</strong> PostHog works out your country and city from your internet address.</li>
+      <li><strong>Crash reports:</strong> error details and device information, used to find and fix bugs.</li>
       <li><strong>Purchase status:</strong> whether you have an active subscription; original transaction identifiers provided by Apple or Google. We do not process or store payment card data.</li>
     </ul>
 
@@ -293,7 +295,7 @@
         <tr><td>Process &amp; verify subscriptions</td><td>Purchase status, transaction IDs</td><td>Contract performance</td></tr>
         <tr><td>Send service emails (confirmations, notices)</td><td>Email address</td><td>Contract performance</td></tr>
         <tr><td>Send newsletter (optional)</td><td>Email address</td><td>Consent (opt-in only)</td></tr>
-        <tr><td>Improve the Service (analytics)</td><td>Usage events, crash logs</td><td>Legitimate interest</td></tr>
+        <tr><td>Improve the Service (analytics)</td><td>Usage events, screen recordings, crash logs</td><td>Legitimate interest</td></tr>
         <tr><td>Fraud prevention &amp; security</td><td>Device info, session data</td><td>Legitimate interest / Legal obligation</td></tr>
         <tr><td>Comply with legal obligations</td><td>As required by law</td><td>Legal obligation</td></tr>
       </tbody>
@@ -314,14 +316,15 @@
       <tbody>
         <tr><td><strong>Supabase</strong></td><td>Database hosting, authentication, file storage</td><td>All app data stored in your account</td></tr>
         <tr><td><strong>Google Cloud Platform</strong> (Cloud Run, Cloud Storage)</td><td>Backend API hosting and storage of images you upload, such as your profile photo</td><td>Images you upload and requests handled by our API</td></tr>
-        <tr><td><strong>Google Firebase</strong></td><td>Analytics, crash reporting, device integrity (App Check)</td><td>Usage events, device identifiers, crash logs</td></tr>
+        <tr><td><strong>Google Firebase</strong></td><td>Push notifications, app settings, device integrity (App Check)</td><td>Device identifiers and a notification token</td></tr>
         <tr><td><strong>Google Gemini API</strong></td><td>Powers Ginnie AI responses</td><td>Your messages + relevant library context (see Section 5)</td></tr>
         <tr><td><strong>Google Sign-In</strong></td><td>OAuth authentication</td><td>Google user ID and email (received, not sent)</td></tr>
         <tr><td><strong>Apple Sign-In</strong></td><td>OAuth authentication</td><td>Apple user ID and email (received, not sent)</td></tr>
         <tr><td><strong>Apple App Store / Google Play</strong></td><td>In-app purchase processing</td><td>Purchase events and transaction IDs</td></tr>
+        <tr><td><strong>RevenueCat</strong></td><td>Managing subscriptions and unlocking premium features</td><td>Account ID, purchase events, transaction IDs and subscription status; never your payment card</td></tr>
         <tr><td><strong>Book data APIs</strong> (Google Books, Open Library, NLI)</td><td>Book search results</td><td>Search queries only; no personal data</td></tr>
         <tr><td><strong>Google Maps Platform</strong> (optional)</td><td>Showing the map and finding bookstores and libraries in Find books near you</td><td>From us: a rounded map point or the city you search, without your name, email or account. From your device: IP address, device information, map use and crash details (see Section 16)</td></tr>
-        <tr><td><strong>PostHog</strong></td><td>Product analytics and error reports</td><td>Usage events, device information and error details; never the contents or names of your book files</td></tr>
+        <tr><td><strong>PostHog</strong></td><td>Product analytics, screen recordings and error reports</td><td>Account ID, usage events, recordings of the app on your screen, device information, country and city, and error details. Usage events never include the contents or names of your book files, but a recording can show a page you are reading</td></tr>
         <tr><td><strong>Google Drive</strong> (optional)</td><td>Importing a book file you pick from your Drive</td><td>Nothing is sent by us; your device downloads the file you chose directly from Google (see Section 15)</td></tr>
         <tr><td><strong>Dropbox</strong> (optional)</td><td>Browsing your Dropbox and importing book files you pick</td><td>Nothing is sent by us; your device talks to Dropbox directly (see Section 15)</td></tr>
       </tbody>
@@ -355,7 +358,7 @@
   <section id="purchases">
     <h2>6. In-App Purchases &amp; Subscriptions</h2>
     <p>Premium features are available via subscriptions processed entirely by <strong>Apple App Store</strong> (iOS/macOS) or <strong>Google Play Store</strong> (Android). We do <strong>not</strong> receive or store your payment card number or billing address.</p>
-    <p>We receive a transaction identifier and subscription status from Apple or Google to unlock premium features in your account. Subscription management, refunds, and cancellations are governed by the respective platform's terms.</p>
+    <p>We receive a transaction identifier and subscription status from Apple or Google, through our subscription provider <strong>RevenueCat</strong>, to unlock premium features in your account. Subscription management, refunds, and cancellations are governed by the respective platform's terms.</p>
   </section>
 
   <!-- 7 -->
@@ -445,7 +448,7 @@
     <p>Our <strong>website</strong> (bookmark-o.com) uses minimal cookies:</p>
     <ul>
       <li><strong>Essential cookies:</strong> required for core website functionality (e.g., form submission state). Cannot be disabled.</li>
-      <li><strong>Analytics cookies:</strong> Firebase Analytics may place cookies to measure aggregate traffic. You can opt out via your browser settings or a browser extension that blocks Google Analytics.</li>
+      <li><strong>Analytics cookies:</strong> Google Analytics may place cookies to measure aggregate traffic. You can opt out via your browser settings or a browser extension that blocks Google Analytics.</li>
     </ul>
     <p>Our <strong>mobile app</strong> does not use browser cookies. It uses device storage (secure storage, local preferences) for session management and cached settings.</p>
   </section>
@@ -462,7 +465,7 @@
     <p>Bookmarko's personal reader lets you open ebook files (EPUB, PDF and CBZ comics) that you import from your own device, Google Drive or Dropbox. We designed this feature to be <strong>private by default</strong>:</p>
     <ul>
       <li><strong>Local storage only:</strong> Imported files are saved in Bookmarko's private storage area on your device. They are <strong>never uploaded</strong> to our servers, Supabase, or any cloud service we operate.</li>
-      <li><strong>No access by us:</strong> We cannot read, scan, copy, analyze, or back up the contents of files you import. The text you read in the e-reader is not transmitted to Bookmarko.</li>
+      <li><strong>No copy on our side:</strong> We do not receive, scan or back up the files you import. The one exception to their contents staying on your device is the screen recordings described in Section 2.2, which can include the text of a page while it is open on your screen.</li>
       <li><strong>Reading data:</strong> Lightweight data you create while reading, such as reading progress, highlights, and saved passages, may be synced to your account so your library stays consistent across devices. This is the same library data described in Section 2 and does not include the underlying file itself.</li>
       <li><strong>AI features:</strong> If you use the Ginnie assistant from within the reader (for example, to explain a passage), only the specific text you select or send is processed as described in Section 5. The full file is not sent.</li>
       <li><strong>Deletion:</strong> Removing the book, or deleting the app, deletes the imported file from your device. Because we never held a copy, there is nothing for us to delete on our side.</li>
@@ -481,7 +484,7 @@
     <h3>15.2 Importing from Dropbox</h3>
     <ul>
       <li><strong>Read only:</strong> when you connect Dropbox, the app asks for permission to view the names and contents of your Dropbox files. It cannot change, move, share or delete anything in your Dropbox.</li>
-      <li><strong>Browsing on your device:</strong> the folder list and search results you see are fetched by your device directly from Dropbox and shown only to you. Folder and file names are not sent to or stored by Bookmarko.</li>
+      <li><strong>Browsing on your device:</strong> the folder list and search results you see are fetched by your device directly from Dropbox and shown only to you. Folder and file names are not sent to our servers, but a screen recording can show the names on your screen while the list is open (see Section 2.2).</li>
       <li><strong>Straight to your device:</strong> books you pick are downloaded directly from Dropbox to Bookmarko's private storage on your device, never through our servers.</li>
       <li><strong>Your connection stays on your phone:</strong> the Dropbox sign in token is kept in your device's secure storage (the iOS Keychain or Android Keystore) so you don't have to sign in each time. It is never sent to Bookmarko.</li>
       <li><strong>Disconnecting:</strong> use <strong>Disconnect Dropbox</strong> in the Dropbox browser to revoke the token and delete it from your device. You can also remove Bookmarko under Connected apps in your Dropbox account settings. Deleting the app removes the token as well.</li>
@@ -490,7 +493,7 @@
     <h3>15.3 What reaches Bookmarko</h3>
     <ul>
       <li><strong>Your library entry:</strong> when a book is imported, its title and author (read from the file, or taken from the file name when the file has none) are added to your library like any other book you add, so it can be matched to our catalogue and appear in your shelves.</li>
-      <li><strong>Usage events:</strong> we record that an import happened, which source it came from (device, Google Drive or Dropbox), the file format and size, and whether it succeeded. We never record file names, folder names or file contents.</li>
+      <li><strong>Usage events:</strong> we record that an import happened, which source it came from (device, Google Drive or Dropbox), the file format and size, and whether it succeeded. These events never include file names, folder names or file contents.</li>
     </ul>
   </section>
 
@@ -504,7 +507,7 @@
       <li><strong>Not stored by us:</strong> the app rounds the location and sends it to our servers, which ask Google for places around that point. We use it for that one search. We do not save it, add it to your account, or write it to our logs.</li>
       <li><strong>What we send to Google:</strong> the rounded point, the map area or the city you search. We do not send your name, email or account.</li>
       <li><strong>What Google's map receives from your device:</strong> the map is made by Google, so it connects to Google directly. Google receives your IP address, device information, how the map is used, crash and performance details, and an identifier Google creates for its maps. Google uses this under the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</li>
-      <li><strong>What we measure:</strong> that the map was opened, whether location was allowed, how many places were found, whether a bookstore or a library was opened, and whether you went on to Google Maps or Waze. These analytics never include your location, the city you searched or the name of a place.</li>
+      <li><strong>What we measure:</strong> that the map was opened, whether location was allowed, how many places were found, whether a bookstore or a library was opened, and whether you went on to Google Maps or Waze. These analytics never include the location your device gives the app, the city you searched or the name of a place.</li>
       <li><strong>Leaving Bookmarko:</strong> buttons for Google Maps, Waze, a phone number or a website open that app or site with the place you picked. If you continue a search in Google Maps, it opens around the area you were viewing. Their own privacy policies apply there.</li>
     </ul>
   </section>
