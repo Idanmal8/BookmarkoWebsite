@@ -2,10 +2,10 @@
   <section class="roadmap-page">
     <header class="page-head">
       <p class="eyebrow">{{ tab === 'bug' ? 'Support' : 'Roadmap' }}</p>
-      <h1 class="title">{{ tab === 'bug' ? 'Something broken?' : "What we're building" }}</h1>
+      <h1 class="title">{{ tab === 'bug' ? 'Help us fix a bug' : "What we're building" }}</h1>
       <p class="lede">
         <template v-if="tab === 'bug'">
-          Tell us what went wrong and we'll fix it. Every report is read by a person on our team.
+          Found a problem in Bookmarko? Describe it here and we'll fix it. Every report is read by a person on our team.
         </template>
         <template v-else>
           Shape Bookmarko with us. Suggest a feature, upvote what you want most, and watch
