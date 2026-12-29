@@ -203,7 +203,7 @@
 
 <div class="hero">
   <h1>Privacy Policy</h1>
-  <p>Last updated: November 19, 2026 &nbsp;·&nbsp; Effective: November 19, 2026</p>
+  <p>Last updated: December 29, 2026 &nbsp;·&nbsp; Effective: December 29, 2026</p>
 </div>
 
 <div class="container">
@@ -230,6 +230,7 @@
       <li><a href="#cookies">Cookies &amp; Tracking</a></li>
       <li><a href="#third-party-links">Third-Party Links</a></li>
       <li><a href="#ereader-files">Imported Book Files, Google Drive &amp; Dropbox</a></li>
+      <li><a href="#nearby-places">Find Books Near You: Maps &amp; Location</a></li>
       <li><a href="#changes">Changes to This Policy</a></li>
       <li><a href="#contact">Contact Us</a></li>
     </ol>
@@ -256,6 +257,7 @@
       <li><strong>Collections:</strong> custom book lists, names, descriptions, icons, and colors you create.</li>
       <li><strong>Community content:</strong> posts (quotes, captions), comments, likes, and book reviews/ratings you author.</li>
       <li><strong>AI conversations:</strong> messages you send to our AI assistant, Ginnie, powered by Google Gemini.</li>
+      <li><strong>Approximate location (optional):</strong> if you open Find books near you and allow it, the app reads roughly where you are to show bookstores and libraries around you. We do not store it (see Section 16).</li>
       <li><strong>Waitlist/newsletter:</strong> email address and optional name submitted on our website.</li>
     </ul>
 
@@ -287,6 +289,7 @@
         <tr><td>Create and manage your account</td><td>Email, name, social ID</td><td>Contract performance</td></tr>
         <tr><td>Provide reading library &amp; community features</td><td>Library data, posts, reviews</td><td>Contract performance</td></tr>
         <tr><td>Power the Ginnie AI assistant</td><td>AI chat history, library context</td><td>Contract performance / Consent</td></tr>
+        <tr><td>Show bookstores &amp; libraries near you (optional)</td><td>Approximate location, or the city or map area you choose</td><td>Consent</td></tr>
         <tr><td>Process &amp; verify subscriptions</td><td>Purchase status, transaction IDs</td><td>Contract performance</td></tr>
         <tr><td>Send service emails (confirmations, notices)</td><td>Email address</td><td>Contract performance</td></tr>
         <tr><td>Send newsletter (optional)</td><td>Email address</td><td>Consent (opt-in only)</td></tr>
@@ -317,12 +320,13 @@
         <tr><td><strong>Apple Sign-In</strong></td><td>OAuth authentication</td><td>Apple user ID and email (received, not sent)</td></tr>
         <tr><td><strong>Apple App Store / Google Play</strong></td><td>In-app purchase processing</td><td>Purchase events and transaction IDs</td></tr>
         <tr><td><strong>Book data APIs</strong> (Google Books, Open Library, NLI)</td><td>Book search results</td><td>Search queries only; no personal data</td></tr>
+        <tr><td><strong>Google Maps Platform</strong> (optional)</td><td>Showing the map and finding bookstores and libraries in Find books near you</td><td>From us: a rounded map point or the city you search, without your name, email or account. From your device: IP address, device information, map use and crash details (see Section 16)</td></tr>
         <tr><td><strong>PostHog</strong></td><td>Product analytics and error reports</td><td>Usage events, device information and error details; never the contents or names of your book files</td></tr>
         <tr><td><strong>Google Drive</strong> (optional)</td><td>Importing a book file you pick from your Drive</td><td>Nothing is sent by us; your device downloads the file you chose directly from Google (see Section 15)</td></tr>
         <tr><td><strong>Dropbox</strong> (optional)</td><td>Browsing your Dropbox and importing book files you pick</td><td>Nothing is sent by us; your device talks to Dropbox directly (see Section 15)</td></tr>
       </tbody>
     </table>
-    <p>All service providers are contractually required to handle your data only as instructed by us and in compliance with applicable privacy laws.</p>
+    <p>All service providers are contractually required to handle your data only as instructed by us and in compliance with applicable privacy laws. The map in Find books near you is different: Google handles what its map receives from your device under its own Privacy Policy (see Section 16).</p>
 
     <h3>4.2 Public Community Content</h3>
     <p>Posts, quotes, and book reviews you publish are visible to other Bookmarko users. Your display name and profile photo may appear alongside your public content. Because your profile photo is shown to other users, it is served from public cloud storage and can be viewed by anyone who has its link. You can change or remove your profile photo at any time from the app.</p>
@@ -491,14 +495,29 @@
   </section>
 
   <!-- 16 -->
-  <section id="changes">
-    <h2>16. Changes to This Policy</h2>
-    <p>We may update this Privacy Policy from time to time. We will notify you of material changes by posting the new policy in the app and/or by email (if we have your address). Your continued use of the Service after the effective date constitutes acceptance of the updated policy.</p>
+  <section id="nearby-places">
+    <h2>16. Find Books Near You: Maps &amp; Location</h2>
+    <p>Find books near you is an optional map of bookstores and libraries. The map and the place information come from Google Maps.</p>
+    <ul>
+      <li><strong>Your choice:</strong> the app asks before it uses your location. If you say no, you can still search a city or move the map. You can change your answer at any time in your device's settings.</li>
+      <li><strong>Approximate, and only while you use the map:</strong> the app asks your device for an approximate location when you open the map or tap the location button. It never reads your location in the background.</li>
+      <li><strong>Not stored by us:</strong> the app rounds the location and sends it to our servers, which ask Google for places around that point. We use it for that one search. We do not save it, add it to your account, or write it to our logs.</li>
+      <li><strong>What we send to Google:</strong> the rounded point, the map area or the city you search. We do not send your name, email or account.</li>
+      <li><strong>What Google's map receives from your device:</strong> the map is made by Google, so it connects to Google directly. Google receives your IP address, device information, how the map is used, crash and performance details, and an identifier Google creates for its maps. Google uses this under the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</li>
+      <li><strong>What we measure:</strong> that the map was opened, whether location was allowed, how many places were found, whether a bookstore or a library was opened, and whether you went on to Google Maps or Waze. These analytics never include your location, the city you searched or the name of a place.</li>
+      <li><strong>Leaving Bookmarko:</strong> buttons for Google Maps, Waze, a phone number or a website open that app or site with the place you picked. If you continue a search in Google Maps, it opens around the area you were viewing. Their own privacy policies apply there.</li>
+    </ul>
   </section>
 
   <!-- 17 -->
+  <section id="changes">
+    <h2>17. Changes to This Policy</h2>
+    <p>We may update this Privacy Policy from time to time. We will notify you of material changes by posting the new policy in the app and/or by email (if we have your address). Your continued use of the Service after the effective date constitutes acceptance of the updated policy.</p>
+  </section>
+
+  <!-- 18 -->
   <section id="contact">
-    <h2>17. Contact Us</h2>
+    <h2>18. Contact Us</h2>
     <p>If you have questions, concerns, or requests related to this Privacy Policy:</p>
     <ul>
       <li><strong>Email:</strong> <!--email_off--><a href="mailto:bookmarkohome@gmail.com">bookmarkohome@gmail.com</a><!--/email_off--></li>
